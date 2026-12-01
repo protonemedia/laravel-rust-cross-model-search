@@ -32,11 +32,8 @@ fn text(text: &str) -> Value<'static> {
 
 fn posts_and_videos(terms: &str) -> Search<Hit> {
     Hit::search(terms)
-        .add(
-            Post::query(),
-            (Post::title, through(Post::comments, Comment::body)),
-        )
-        .add(Video::query(), (Video::title, Video::subtitle))
+        .add((Post::title, through(Post::comments, Comment::body)))
+        .add((Video::title, Video::subtitle))
         .order_by_model::<(Video, Post)>()
         .order_by_desc()
         .when(true, |search| search)
@@ -96,7 +93,7 @@ async fn mysql_selects_plain_nulls_and_order_columns() {
 async fn wildcards_escape_the_terms_and_bind_them() {
     let search = |terms: &str| {
         Hit::search(terms)
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .begin_with_wildcard(true)
             .when(true, |search| search)
     };
@@ -110,13 +107,13 @@ async fn wildcards_escape_the_terms_and_bind_them() {
 async fn whole_terms_and_exact_matches_ignoring_case_compare_lowercase_values() {
     let whole = |terms: &str| {
         Hit::search(terms)
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .end_with_wildcard(false)
             .when(true, |search| search)
     };
     let exact = |terms: &str| {
         Hit::search(terms)
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .exact_match()
             .when(true, |search| search)
     };
@@ -148,13 +145,10 @@ async fn postgres_full_text_searches_each_group_of_columns() {
                 (Blog::title, Blog::body),
                 db::Search::websearch,
             )
-            .add_full_text(
-                Video::query(),
-                (
-                    Video::title,
-                    through(Video::pages, (Page::title, Page::body)),
-                ),
-            )
+            .add_full_text((
+                Video::title,
+                through(Video::pages, (Page::title, Page::body)),
+            ))
             .when(true, |search| search)
     };
 
@@ -191,7 +185,7 @@ async fn postgres_full_text_searches_each_group_of_columns() {
 async fn mysql_full_text_searches_in_boolean_mode_and_orders_by_its_score() {
     let search = |terms: &str| {
         Hit::search(terms)
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .add_full_text_with(
                 Blog::query(),
                 (Blog::title, Blog::body),
@@ -238,7 +232,7 @@ async fn mysql_full_text_searches_in_boolean_mode_and_orders_by_its_score() {
 async fn postgres_orders_full_text_searches_by_their_rank_and_escapes_counted_terms() {
     let search = |terms: &str| {
         Hit::search(terms)
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .add_full_text_with(Blog::query(), Blog::title, db::Search::websearch)
             .order_by_relevance()
             .when(true, |search| search)
@@ -296,7 +290,7 @@ async fn sqlite_matches_full_text_terms_with_like() {
                 (Blog::title, Blog::body),
                 db::Search::boolean,
             )
-            .add_full_text(Page::query(), Page::subtitle)
+            .add_full_text(Page::subtitle)
             .when(true, |search| search)
     };
 
@@ -333,7 +327,7 @@ async fn sqlite_matches_full_text_terms_with_like() {
 async fn a_search_without_terms_selects_every_row() {
     let search = |terms: &str| {
         Hit::search(terms)
-            .add(
+            .add_query(
                 Post::query().filter(Post::published_at.is_not_null()),
                 Post::title,
             )

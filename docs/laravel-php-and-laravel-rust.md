@@ -25,8 +25,8 @@ Both implementations search several models with one union query, sort and pagina
 | Task | Laravel PHP | Laravel Rust |
 | --- | --- | --- |
 | [Start a search](/searching#basic-usage) | `Search::add(...)` or `Search::new()` | `Hit::search("howto")` or `Search::<Hit>::new("howto")` |
-| Add a model | `add(Post::class, 'title')` | `add(Post::query(), Post::title)` |
-| [Constrain a model](/columns-and-relationships#constraints-and-scoped-queries) | `add(Post::published(), 'title')` | `add(Post::query().filter(Post::is_published()), Post::title)` |
+| Add a model | `add(Post::class, 'title')` | `add(Post::title)` |
+| [Constrain a model](/columns-and-relationships#constraints-and-scoped-queries) | `add(Post::published(), 'title')` | `add_query(Post::query().filter(Post::is_published()), Post::title)` |
 | [Several columns](/columns-and-relationships#multiple-columns-per-model) | `['title', 'body']` | `(Post::title, Post::body)` |
 | [Relationships](/columns-and-relationships#search-through-nested-relationships) | `'posts.user.biography'` | `through(Video::posts, through(Post::user, User::biography))` |
 | [Full-text relationships](/columns-and-relationships#searching-relationships) | `['posts' => ['title', 'body']]` | `through(Page::posts, (Post::title, Post::body))` |
@@ -36,7 +36,7 @@ Both implementations search several models with one union query, sort and pagina
 | [Options](/searching#matching-terms) | `beginWithWildcard()`, `endWithWildcard(false)`, `ignoreCase()` | `begin_with_wildcard(true)`, `end_with_wildcard(false)`, `ignore_case(true)` |
 | [Optional values](/searching#conditional-clauses) | `when($value, fn ($search, $value) => ...)` | `when_some(value, \|search, value\| ...)` |
 | [Paginate](/searching#pagination) | `paginate($perPage = 15, $pageName = 'page', $page = null)` before `search` | `paginate(15).page_name("page").page(1)`, then `.await` |
-| [Search without a term](/results#getting-results-without-searching) | `add(Post::class)` and `search()` | `add(Post::query(), ())` and `Hit::search("")` |
+| [Search without a term](/results#getting-results-without-searching) | `add(Post::class)` and `search()` | `add(Post::title)` and `Hit::search("")` |
 | Run | `search('howto')` returns a collection or a paginator | `get().await?` returns a `Vec<Hit>`, and `paginate(15).await?` a `Paginator<Hit>` |
 | [Count](/results#counting-records) | `count('compile')` returns an `int` | `count().await?` returns a `u64` |
 | [Parse terms](/results#standalone-parser) | `Search::parseTerms($terms, $callback)` returns a collection | `parse_terms(terms)` returns a `Vec<String>` |

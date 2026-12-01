@@ -3,7 +3,7 @@
 
 mod support;
 
-use cross_model_search::{OrderByRelevanceError, Search, through};
+use cross_model_search::{OrderByRelevanceError, Search, parse_terms, through};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -21,8 +21,8 @@ async fn searches_two_models_and_orders_by_updated_at_by_default() -> laravel::R
         create!(Video { title: "bar" }).await?;
 
         let results = Hit::search("foo")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), Video::title)
+            .add(Post::title)
+            .add(Video::title)
             .get()
             .await?;
 
@@ -50,8 +50,8 @@ async fn searches_in_multiple_columns() -> laravel::Result<()> {
         .await?;
 
         let results = Hit::search("foo")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), (Video::title, Video::subtitle))
+            .add(Post::title)
+            .add((Video::title, Video::subtitle))
             .get()
             .await?;
 
@@ -76,8 +76,8 @@ async fn counts_the_results() -> laravel::Result<()> {
         .await?;
 
         let count = Hit::search("foo")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), (Video::title, Video::subtitle))
+            .add(Post::title)
+            .add((Video::title, Video::subtitle))
             .count()
             .await?;
 
@@ -98,8 +98,8 @@ async fn searches_for_a_phrase() -> laravel::Result<()> {
         create!(Video { title: "bar" }).await?;
 
         let results = Hit::search("\"bar bar\"")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), Video::title)
+            .add(Post::title)
+            .add(Video::title)
             .get()
             .await?;
 
@@ -120,8 +120,8 @@ async fn can_search_for_the_whole_term_without_splitting_it() -> laravel::Result
         create!(Video { title: "bar" }).await?;
 
         let results = Hit::search("bar bar")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), Video::title)
+            .add(Post::title)
+            .add(Video::title)
             .dont_parse_term()
             .get()
             .await?;
@@ -147,8 +147,8 @@ async fn can_ignore_the_case_of_an_exact_match() -> laravel::Result<()> {
 
         let search = |terms: &str| {
             Hit::search(terms)
-                .add(Post::query(), Post::title)
-                .add(Video::query(), Video::title)
+                .add(Post::title)
+                .add(Video::title)
                 .exact_match()
         };
 
@@ -159,8 +159,8 @@ async fn can_ignore_the_case_of_an_exact_match() -> laravel::Result<()> {
         );
 
         let prefixes = Hit::search("FOO")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), Video::title)
+            .add(Post::title)
+            .add(Video::title)
             .begin_with_wildcard(true)
             .ignore_case(true)
             .get()
@@ -175,14 +175,14 @@ async fn can_ignore_the_case_of_an_exact_match() -> laravel::Result<()> {
 /// `it_has_a_method_to_parse_the_terms`
 #[test]
 fn parses_the_terms() {
-    assert_eq!(Search::<Hit>::parse_terms("foo"), ["foo"]);
-    assert_eq!(Search::<Hit>::parse_terms("foo "), ["foo"]);
-    assert_eq!(Search::<Hit>::parse_terms(" foo "), ["foo"]);
-    assert_eq!(Search::<Hit>::parse_terms("foo bar"), ["foo", "bar"]);
-    assert_eq!(Search::<Hit>::parse_terms("\"foo bar\""), ["foo bar"]);
+    assert_eq!(parse_terms("foo"), ["foo"]);
+    assert_eq!(parse_terms("foo "), ["foo"]);
+    assert_eq!(parse_terms(" foo "), ["foo"]);
+    assert_eq!(parse_terms("foo bar"), ["foo", "bar"]);
+    assert_eq!(parse_terms("\"foo bar\""), ["foo bar"]);
 
     // PHP passes a callback; in Rust, iterate the terms.
-    let keyed: Vec<String> = Search::<Hit>::parse_terms("foo bar")
+    let keyed: Vec<String> = parse_terms("foo bar")
         .iter()
         .enumerate()
         .map(|(key, term)| format!("{key}{term}"))
@@ -200,9 +200,9 @@ async fn searches_without_a_term() -> laravel::Result<()> {
         create!(Video { title: "bar" }).await?;
 
         let results = Hit::search("")
-            .add(Post::query(), ())
+            .add_query(Post::query(), ())
             .order_by(Post::updated_at)
-            .add(Video::query(), ())
+            .add_query(Video::query(), ())
             .order_by(Video::published_at)
             .get()
             .await?;
@@ -224,11 +224,9 @@ async fn adds_models_conditionally() -> laravel::Result<()> {
         create!(Video { title: "bar" }).await?;
 
         let results = Hit::search("foo")
-            .when(true, |search| search.add(Post::query(), Post::title))
+            .when(true, |search| search.add(Post::title))
             .when(false, |search| {
-                search
-                    .add(Video::query(), Video::title)
-                    .order_by(Video::published_at)
+                search.add(Video::title).order_by(Video::published_at)
             })
             .get()
             .await?;
@@ -249,11 +247,9 @@ async fn adds_models_for_an_optional_value() -> laravel::Result<()> {
 
         let only = |model: Option<&str>| {
             Hit::search("foo")
-                .add(Post::query(), Post::title)
+                .add(Post::title)
                 .when_some(model, |search, model| {
-                    search.when(model == "video", |search| {
-                        search.add(Video::query(), Video::title)
-                    })
+                    search.when(model == "video", |search| search.add(Video::title))
                 })
         };
 
@@ -283,8 +279,8 @@ async fn adds_the_same_model_twice_with_its_own_order_column() -> laravel::Resul
         .await?;
 
         let results = Hit::search("foo")
-            .add(Video::query(), Video::title)
-            .add(Video::query(), Video::subtitle)
+            .add(Video::title)
+            .add(Video::subtitle)
             .order_by(Video::created_at)
             .get()
             .await?;
@@ -308,7 +304,7 @@ async fn matches_the_start_of_a_value_unless_the_end_wildcard_is_off() -> larave
     run(async |_| {
         create!(Video { title: "foo" }).await?;
 
-        let search = |terms: &str| Hit::search(terms).add(Video::query(), Video::title);
+        let search = |terms: &str| Hit::search(terms).add(Video::title);
 
         assert_eq!(search("fo").get().await?.len(), 1);
         assert_eq!(search("fo").end_with_wildcard(false).get().await?.len(), 0);
@@ -348,7 +344,7 @@ async fn wildcards_in_terms_match_only_themselves() -> laravel::Result<()> {
         })
         .await?;
 
-        let search = |terms: &str| Hit::search(terms).add(Video::query(), Video::title);
+        let search = |terms: &str| Hit::search(terms).add(Video::title);
 
         assert_eq!(labels(&search("100%").get().await?), ["Video1"]);
         assert_eq!(labels(&search("snake_").get().await?), ["Video3"]);
@@ -371,8 +367,8 @@ async fn searches_twice_in_the_same_table() -> laravel::Result<()> {
         .await?;
 
         let results = Hit::search("foo")
-            .add(Video::query(), Video::title)
-            .add(Video::query(), Video::subtitle)
+            .add(Video::title)
+            .add(Video::subtitle)
             .get()
             .await?;
 
@@ -401,9 +397,9 @@ async fn orders_by_a_custom_column_and_direction() -> laravel::Result<()> {
         create!(Video { title: "bar" }).await?;
 
         let results = Hit::search("foo")
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .order_by(Post::published_at)
-            .add(Video::query(), Video::title)
+            .add(Video::title)
             .order_by(Video::published_at)
             .order_by_desc()
             .get()
@@ -415,8 +411,8 @@ async fn orders_by_a_custom_column_and_direction() -> laravel::Result<()> {
         );
 
         let ordered_later = Hit::search("foo")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), Video::title)
+            .add(Post::title)
+            .add(Video::title)
             .order_by(Video::published_at)
             .order_by(Post::published_at)
             .order_by_desc()
@@ -425,20 +421,104 @@ async fn orders_by_a_custom_column_and_direction() -> laravel::Result<()> {
 
         assert_eq!(labels(&ordered_later), labels(&results));
 
+        let ordered_first = Hit::search("foo")
+            .order_by(Post::published_at)
+            .order_by(Video::published_at)
+            .order_by_desc()
+            .add(Post::title)
+            .add(Video::title)
+            .get()
+            .await?;
+
+        assert_eq!(labels(&ordered_first), labels(&results));
+
         Ok(())
     })
     .await
 }
 
-/// Not in the PHP tests: `order_by` needs its model in the search.
-#[test]
-#[should_panic(
-    expected = "add `videos` to the search before ordering by its `published_at` column"
-)]
-fn ordering_by_a_column_of_a_model_the_search_doesnt_add_panics() {
-    let _ = Hit::search("foo")
-        .add(Post::query(), Post::title)
-        .order_by(Video::published_at);
+/// Not in the PHP tests: a model the search doesn't add ignores its order column, so a model added
+/// under a condition may keep an unconditional `order_by`.
+#[tokio::test]
+async fn ignores_the_order_column_of_a_model_the_search_doesnt_add() -> laravel::Result<()> {
+    run(async |_| {
+        let post = create!(Post {
+            title: "foo",
+            published_at: at("2026-11-02T09:00:00Z")
+        })
+        .await?;
+        create!(Video { title: "foo" }).await?;
+
+        let include_videos = false;
+        let results = Hit::search("foo")
+            .add(Post::title)
+            .when(include_videos, |search| search.add(Video::title))
+            .order_by(Post::published_at)
+            .order_by(Video::published_at)
+            .get()
+            .await?;
+
+        assert_eq!(labels(&results), [format!("Post{}", post.id)]);
+
+        Ok(())
+    })
+    .await
+}
+
+/// Not in the PHP tests: `order_by` orders every copy of a model that the search adds.
+#[tokio::test]
+async fn orders_every_copy_of_a_model() -> laravel::Result<()> {
+    run(async |_| {
+        let sql = |search: Search<Hit>| search.to_sql().map(|sql| format!("{sql:?}"));
+
+        let ordered = sql(Hit::search("foo")
+            .add(Post::title)
+            .add(through(Post::comments, Comment::body))
+            .order_by(Post::published_at))?;
+
+        assert_eq!(
+            ordered.matches("`posts`.`published_at`").count(),
+            2,
+            "{ordered}"
+        );
+        assert!(!ordered.contains("`posts`.`updated_at`"), "{ordered}");
+
+        Ok(())
+    })
+    .await
+}
+
+/// Not in the PHP tests: `add` searches every model of its columns, as `add_query` does with the
+/// model's own query.
+#[tokio::test]
+async fn adds_the_model_of_the_columns() -> laravel::Result<()> {
+    run(async |_| {
+        let sql = |search: Search<Hit>| search.to_sql().map(|sql| format!("{sql:?}"));
+
+        assert_eq!(
+            sql(Hit::search("foo")
+                .add(Post::title)
+                .add((Video::title, Video::subtitle))
+                .add(through(
+                    Video::posts,
+                    through(Post::comments, Comment::body)
+                )))?,
+            sql(Hit::search("foo")
+                .add_query(Post::query(), Post::title)
+                .add_query(Video::query(), (Video::title, Video::subtitle))
+                .add_query(
+                    Video::query(),
+                    through(Video::posts, through(Post::comments, Comment::body))
+                ))?,
+        );
+        assert_eq!(
+            sql(Hit::search("foo").add_full_text(Post::title))?,
+            sql(Hit::search("foo").add_full_text_query(Post::query(), Post::title))?,
+        );
+
+        Ok(())
+    })
+    .await
 }
 
 /// `it_accepts_a_query_builder`
@@ -455,11 +535,11 @@ async fn constrains_each_model_with_its_query() -> laravel::Result<()> {
         create!(Video { title: "foo" }).await?;
 
         let results = Hit::search("foo")
-            .add(
+            .add_query(
                 Post::query().filter(Post::published_at.is_not_null()),
                 Post::title,
             )
-            .add(
+            .add_query(
                 Video::query().filter(Video::published_at.is_not_null()),
                 Video::title,
             )
@@ -500,9 +580,9 @@ async fn four_published_models() -> laravel::Result<()> {
 
 fn by_publication_date_desc(terms: &str) -> Search<Hit> {
     Hit::search(terms)
-        .add(Post::query(), Post::title)
+        .add(Post::title)
         .order_by(Post::published_at)
-        .add(Video::query(), Video::title)
+        .add(Video::title)
         .order_by(Video::published_at)
         .order_by_desc()
         .when(true, |search| search)
@@ -570,7 +650,7 @@ async fn eager_loads_relations_of_each_model() -> laravel::Result<()> {
         }
 
         let results = Hit::search("foo")
-            .add(Post::query().with(Post::comments), Post::title)
+            .add_query(Post::query().with(Post::comments), Post::title)
             .get()
             .await?;
 
@@ -582,7 +662,7 @@ async fn eager_loads_relations_of_each_model() -> laravel::Result<()> {
         assert_eq!(post.comments.len(), 10);
 
         let counted = Hit::search("foo")
-            .add(Post::query().with_count(Post::comments), Post::title)
+            .add_query(Post::query().with_count(Post::comments), Post::title)
             .get()
             .await?;
         let [Hit::Post(post)] = counted.as_slice() else {
@@ -617,39 +697,30 @@ async fn searches_through_nested_relations() -> laravel::Result<()> {
         };
 
         let results = whole_terms("comment4")
-            .add(
-                Video::query(),
-                through(Video::posts, through(Post::comments, Comment::body)),
-            )
+            .add(through(
+                Video::posts,
+                through(Post::comments, Comment::body),
+            ))
             .get()
             .await?;
         assert_eq!(labels(&results), ["Video2"]);
 
         let results = whole_terms("foo1 comment4")
-            .add(
-                Video::query(),
-                (
-                    Video::title,
-                    through(Video::posts, through(Post::comments, Comment::body)),
-                ),
-            )
+            .add((
+                Video::title,
+                through(Video::posts, through(Post::comments, Comment::body)),
+            ))
             .get()
             .await?;
         assert_eq!(results.len(), 2);
 
         let mut results = labels(
             &whole_terms("foo1 foo2 comment4")
-                .add(
-                    Video::query(),
-                    (
-                        Video::title,
-                        through(Video::posts, through(Post::comments, Comment::body)),
-                    ),
-                )
-                .add(
-                    Post::query(),
-                    (Post::title, through(Post::comments, Comment::body)),
-                )
+                .add((
+                    Video::title,
+                    through(Video::posts, through(Post::comments, Comment::body)),
+                ))
+                .add((Post::title, through(Post::comments, Comment::body)))
                 .get()
                 .await?,
         );
@@ -672,10 +743,7 @@ async fn an_empty_search_doesnt_filter_through_relations() -> laravel::Result<()
         create!(video_a.posts() { title: "far" }).await?;
 
         let results = Hit::search("")
-            .add(
-                Video::query(),
-                (Video::title, through(Video::posts, Post::title)),
-            )
+            .add((Video::title, through(Video::posts, Post::title)))
             .get()
             .await?;
 
@@ -696,9 +764,9 @@ async fn orders_by_model() -> laravel::Result<()> {
 
         let search = |terms: &str| {
             Hit::search(terms)
-                .add(Post::query(), Post::title)
-                .add(Video::query(), Video::title)
-                .add(Comment::query(), Comment::body)
+                .add(Post::title)
+                .add(Video::title)
+                .add(Comment::body)
         };
 
         let results = search("foo")
@@ -749,9 +817,9 @@ async fn orders_within_each_model_when_ordering_by_model() -> laravel::Result<()
         .await?;
 
         let results = Hit::search("foo")
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .order_by(Post::published_at)
-            .add(Video::query(), Video::title)
+            .add(Video::title)
             .order_by(Video::published_at)
             .order_by_model::<(Video, Post)>()
             .get()
@@ -794,8 +862,8 @@ async fn orders_by_relevance_within_each_model() -> laravel::Result<()> {
         apple_news().await?;
 
         let results = Hit::search("Apple iPad")
-            .add(Video::query(), (Video::title, Video::subtitle))
-            .add(Post::query(), Post::title)
+            .add((Video::title, Video::subtitle))
+            .add(Post::title)
             .begin_with_wildcard(true)
             .order_by_relevance()
             .order_by_model::<(Video, Post)>()
@@ -819,7 +887,7 @@ async fn cant_order_by_relevance_through_relations() -> laravel::Result<()> {
         let error = Hit::search("bar")
             .begin_with_wildcard(false)
             .end_with_wildcard(false)
-            .add(Video::query(), through(Video::posts, Post::title))
+            .add(through(Video::posts, Post::title))
             .order_by_relevance()
             .get()
             .await
@@ -843,7 +911,7 @@ async fn orders_by_how_often_the_terms_appear() -> laravel::Result<()> {
         apple_news().await?;
 
         let results = Hit::search("Apple iPad")
-            .add(Video::query(), (Video::title, Video::subtitle))
+            .add((Video::title, Video::subtitle))
             .begin_with_wildcard(true)
             .order_by_relevance()
             .get()
@@ -852,8 +920,8 @@ async fn orders_by_how_often_the_terms_appear() -> laravel::Result<()> {
 
         // "iphone" appears twice in the first video and post, and "mini" once in each.
         let results = Hit::search("iphone mini")
-            .add(Video::query(), (Video::title, Video::subtitle))
-            .add(Post::query(), Post::title)
+            .add((Video::title, Video::subtitle))
+            .add(Post::title)
             .begin_with_wildcard(true)
             .order_by_relevance()
             .get()
@@ -873,7 +941,7 @@ async fn orders_an_empty_search_by_relevance() -> laravel::Result<()> {
         create!(Video { title: "foo" }).await?;
 
         let results = Hit::search("")
-            .add(Video::query(), ())
+            .add_query(Video::query(), ())
             .order_by_relevance()
             .get()
             .await?;
@@ -903,7 +971,7 @@ async fn appends_query_parameters_to_the_page_links() -> laravel::Result<()> {
         three_foo_posts().await?;
 
         let results = Hit::search("foo")
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .paginate(2)
             .page(1)
             .await?
@@ -929,10 +997,7 @@ async fn keeps_the_request_query_string_in_the_page_links() -> laravel::Result<(
         .with_routing(|routing, _| {
             routing.web(|route| {
                 route.get("/search", async || -> laravel::Result<String> {
-                    let page = Hit::search("foo")
-                        .add(Post::query(), Post::title)
-                        .paginate(1)
-                        .await?;
+                    let page = Hit::search("foo").add(Post::title).paginate(1).await?;
                     Ok(page.next_page_url().unwrap_or_default())
                 });
             });
@@ -964,9 +1029,9 @@ async fn serializes_the_model_type_with_each_result() -> laravel::Result<()> {
         create!(Video { title: "baz" }).await?;
 
         let page = Hit::search("ba")
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .order_by(Post::title)
-            .add(Video::query(), Video::title)
+            .add(Video::title)
             .order_by(Video::title)
             .paginate(15)
             .await?;
@@ -998,7 +1063,7 @@ async fn serializes_a_custom_model_type() -> laravel::Result<()> {
         create!(Video { title: "baz" }).await?;
 
         let hits = Custom::search("ba")
-            .add(Video::query(), Video::title)
+            .add(Video::title)
             .order_by(Video::title)
             .get()
             .await?;
@@ -1070,7 +1135,7 @@ async fn full_text_searches_beside_like_searches() -> laravel::Result<()> {
         let mut results = labels(
             &Hit::search("framework -css")
                 .begin_with_wildcard(true)
-                .add(Post::query(), Post::title)
+                .add(Post::title)
                 .add_full_text_with(
                     Blog::query(),
                     (Blog::title, Blog::subtitle, Blog::body),
@@ -1128,13 +1193,10 @@ async fn full_text_searches_through_relations() -> laravel::Result<()> {
 
         let results = Hit::search("framework -css")
             .begin_with_wildcard(true)
-            .add_full_text(
-                Video::query(),
-                (
-                    through(Video::blogs, (Blog::title, Blog::subtitle, Blog::body)),
-                    through(Video::pages, (Page::title, Page::subtitle, Page::body)),
-                ),
-            )
+            .add_full_text((
+                through(Video::blogs, (Blog::title, Blog::subtitle, Blog::body)),
+                through(Video::pages, (Page::title, Page::subtitle, Page::body)),
+            ))
             .get()
             .await?;
 
@@ -1162,13 +1224,10 @@ async fn returns_the_same_order_whatever_else_it_searches() -> laravel::Result<(
         assert_eq!(Post::query().count().await?, 2);
         assert_eq!(Blog::query().count().await?, 0);
 
-        let posts = Hit::search("")
-            .add(Post::query(), Post::title)
-            .get()
-            .await?;
+        let posts = Hit::search("").add(Post::title).get().await?;
         let posts_and_blogs = Hit::search("")
-            .add(Post::query(), Post::title)
-            .add(Blog::query(), Blog::title)
+            .add(Post::title)
+            .add(Blog::title)
             .get()
             .await?;
 
@@ -1191,7 +1250,7 @@ async fn applies_ordering_conditionally() -> laravel::Result<()> {
         let post_b = create!(Post { title: "foo2" }).await?;
 
         let results = Hit::search("foo")
-            .add(Post::query(), Post::title)
+            .add(Post::title)
             .when(true, Search::order_by_desc)
             .get()
             .await?;
@@ -1215,7 +1274,7 @@ async fn matches_exactly() -> laravel::Result<()> {
         create!(Video { title: "barfoo" }).await?;
 
         let results = Hit::search("foo")
-            .add(Video::query(), Video::title)
+            .add(Video::title)
             .exact_match()
             .get()
             .await?;
@@ -1253,13 +1312,10 @@ async fn full_text_searches_own_and_related_columns() -> laravel::Result<()> {
         .await?;
 
         let search = |terms: &str| {
-            Hit::search(terms).add_full_text(
-                Video::query(),
-                (
-                    Video::title,
-                    through(Video::blogs, (Blog::title, Blog::subtitle, Blog::body)),
-                ),
-            )
+            Hit::search(terms).add_full_text((
+                Video::title,
+                through(Video::blogs, (Blog::title, Blog::subtitle, Blog::body)),
+            ))
         };
 
         assert_eq!(labels(&search("Laravel").get().await?), ["Video1"]);
@@ -1279,7 +1335,7 @@ async fn orders_a_model_without_timestamps_by_its_key() -> laravel::Result<()> {
         create!(Tag { name: "rust a" }).await?;
 
         let results = Hit::search("rust")
-            .add(Tag::query(), Tag::name)
+            .add(Tag::name)
             .order_by_desc()
             .get()
             .await?;
@@ -1320,7 +1376,7 @@ async fn an_excluded_word_keeps_rows_with_empty_columns() -> laravel::Result<()>
         .await?;
 
         let results = Hit::search("framework -css")
-            .add_full_text(Page::query(), (Page::title, Page::subtitle, Page::body))
+            .add_full_text((Page::title, Page::subtitle, Page::body))
             .get()
             .await?;
 
@@ -1379,8 +1435,8 @@ async fn searchable_can_be_implemented_by_hand() -> laravel::Result<()> {
         create!(Video { title: "foo" }).await?;
 
         let found = Search::<Found>::new("foo")
-            .add(Post::query(), Post::title)
-            .add(Video::query(), Video::title)
+            .add(Post::title)
+            .add(Video::title)
             .get()
             .await?;
         let found: Vec<String> = found

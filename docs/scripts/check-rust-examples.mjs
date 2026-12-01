@@ -259,7 +259,7 @@ ${runs
             .scope(async || -> laravel::Result<String> {
                 db::query!(${seedLiteral}).unprepared().await?;
                 let user = User::query().first().await?.expect("the seed has a user");
-                let hits = Hit::search("howto").add(Post::query(), Post::title).add(Video::query(), Video::title).get().await?;
+                let hits = Hit::search("howto").add(Post::title).add(Video::title).get().await?;
                 ${call}
             })
             .await;

@@ -10,7 +10,7 @@ description: See how a search combines several model queries into one union, the
 Laravel PHP and Laravel Rust run a search in two steps:
 
 1. **One union query finds the results.** Each model's query selects the model's key and its order column, filtered by the search term. A search that orders [by model type](/searching#ordering-by-model-type) or [by relevance](/searching#ordering-by-relevance) also selects a rank or a relevance score. The database combines the queries, sorts the combined rows, and paginates them.
-2. **One query per model type loads the models.** The search loads the found keys of each model through the query you passed to `add`, so its constraints and [eager loads](/columns-and-relationships#eager-loading-relationships) apply, and returns the models in the order of the union.
+2. **One query per model type loads the models.** The search loads the found keys of each model through the query you passed to `add` or `add_query`, so its constraints and [eager loads](/columns-and-relationships#eager-loading-relationships) apply, and returns the models in the order of the union.
 
 The two implementations build the union differently:
 
@@ -50,7 +50,7 @@ try {
 ```rust [Laravel Rust]
 use cross_model_search::{OrderByRelevanceError, Search, through};
 
-let search: Search<Hit> = Hit::search("solution").add(Post::query(), through(Post::comments, Comment::body));
+let search: Search<Hit> = Hit::search("solution").add(through(Post::comments, Comment::body));
 
 let hits = match search.clone().order_by_relevance().get().await {
     Err(error) if error.is::<OrderByRelevanceError>() => search.get().await?,
@@ -82,8 +82,8 @@ dump(DB::getQueryLog());
 
 ```rust [Laravel Rust]
 let sql = Hit::search("foo")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .to_sql()?;
 
 println!("{}", sql.text());

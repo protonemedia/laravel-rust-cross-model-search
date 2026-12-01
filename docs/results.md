@@ -7,7 +7,7 @@ description: Get results without searching, count them, add the model type to ea
 
 ## Getting Results Without Searching {#getting-results-without-searching}
 
-A search without a term returns every model of the queries you add. In this case, the models need no columns to search through. To set the column to sort by, call the `orderBy` method in Laravel PHP or the `order_by` method in Laravel Rust:
+A search without a term returns every model you add. In Laravel PHP, the models need no columns to search through, and in Laravel Rust, any column of the model adds it. To set the column to sort by, call the `orderBy` method in Laravel PHP or the `order_by` method in Laravel Rust:
 
 ::: code-group
 
@@ -22,8 +22,8 @@ Search::add(Post::class)
 <!-- rust-check: differs Rows without a date tie, and Laravel Rust orders ties by the order of adding, then by key -->
 ```rust [Laravel Rust]
 Hit::search("")
-    .add(Post::query(), ())
-    .add(Video::query(), ())
+    .add(Post::title)
+    .add(Video::title)
     .order_by(Post::published_at)
     .order_by(Video::released_at)
     .get()
@@ -32,7 +32,7 @@ Hit::search("")
 
 :::
 
-Laravel PHP's `orderBy` sets the order column of the model added last, which the third argument of `add` also does. In Laravel Rust, `()` stands for no columns, and `""` for no term.
+Laravel PHP's `orderBy` sets the order column of the model added last, which the third argument of `add` also does. In Laravel Rust, `""` stands for no term.
 
 A model without columns isn't filtered by the search term either. A search for "laravel" returns every row of a model added without columns.
 
@@ -50,8 +50,8 @@ Search::add(Post::published(), 'title')
 
 ```rust [Laravel Rust]
 Hit::search("compile")
-    .add(Post::query().filter(Post::is_published()), Post::title)
-    .add(Video::query().filter(Video::views.gt(2500)), Video::title)
+    .add_query(Post::query().filter(Post::is_published()), Post::title)
+    .add_query(Video::query().filter(Video::views.gt(2500)), Video::title)
     .count()
     .await?;
 ```
@@ -89,8 +89,8 @@ pub enum Hit {
 
 pub async fn search() -> laravel::Result<Paginator<Hit>> {
     Hit::search("foo")
-        .add(Post::query(), Post::title)
-        .add(Video::query(), Video::title)
+        .add(Post::title)
+        .add(Video::title)
         .paginate(15)
         .await
 }

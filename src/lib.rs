@@ -21,8 +21,8 @@
 //!
 //! # async fn example() -> laravel::Result<()> {
 //! let hits = Hit::search("laravel eloquent")
-//!     .add(Post::query().with(Post::comments), (Post::title, through(Post::comments, Comment::body)))
-//!     .add(Video::query(), Video::title)
+//!     .add_query(Post::query().with(Post::comments), (Post::title, through(Post::comments, Comment::body)))
+//!     .add(Video::title)
 //!     .order_by_desc()
 //!     .paginate(15)
 //!     .await?;

@@ -7,7 +7,7 @@ description: Constrain each model of a search, search multiple columns and neste
 
 ## Constraints and Scoped Queries {#constraints-and-scoped-queries}
 
-To constrain a model, pass a query instead of the model's class name to the `add` method. The query may use [constraints and scopes](https://laravel.com/docs/master/eloquent#query-scopes). In Laravel Rust, `add` always takes a query, so you constrain it with `filter`:
+To constrain a model, pass a query instead of the model's class name to the `add` method. The query may use [constraints and scopes](https://laravel.com/docs/master/eloquent#query-scopes). In Laravel Rust, pass the query and the columns to the `add_query` method, and constrain the query with `filter`:
 
 ::: code-group
 
@@ -19,8 +19,8 @@ Search::add(Post::published(), 'title')
 
 ```rust [Laravel Rust]
 Hit::search("compile")
-    .add(Post::query().filter(Post::is_published()), Post::title)
-    .add(Video::query().filter(Video::views.gt(2500)), Video::title)
+    .add_query(Post::query().filter(Post::is_published()), Post::title)
+    .add_query(Video::query().filter(Video::views.gt(2500)), Video::title)
     .get()
     .await?;
 ```
@@ -43,8 +43,8 @@ Search::add(Post::class, ['title', 'body'])
 
 ```rust [Laravel Rust]
 Hit::search("eloquent")
-    .add(Post::query(), (Post::title, Post::body))
-    .add(Video::query(), (Video::title, Video::subtitle))
+    .add((Post::title, Post::body))
+    .add((Video::title, Video::subtitle))
     .get()
     .await?;
 ```
@@ -69,8 +69,8 @@ Search::add(Post::class, ['comments.body'])
 use cross_model_search::through;
 
 Hit::search("solution")
-    .add(Post::query(), through(Post::comments, Comment::body))
-    .add(Video::query(), through(Video::posts, through(Post::user, User::biography)))
+    .add(through(Post::comments, Comment::body))
+    .add(through(Video::posts, through(Post::user, User::biography)))
     .get()
     .await?;
 ```
@@ -83,7 +83,7 @@ Ordering by relevance isn't supported when you search through relationships. See
 
 ## Full-Text Search {#full-text-search}
 
-The `addFullText` method searches a model with your database's native full-text search, and its options choose how the database reads the terms, such as MySQL's boolean mode. In Laravel Rust, the `add_full_text_with` method takes a function that configures the framework's `db::search` condition:
+The `addFullText` method searches a model with your database's native full-text search, and its options choose how the database reads the terms, such as MySQL's boolean mode. In Laravel Rust, the `add_full_text` method takes the model's columns, as `add` does. The `add_full_text_query` method also takes a query that constrains the model, and the `add_full_text_with` method takes a query and a function that configures the framework's `db::search` condition:
 
 ::: code-group
 
@@ -99,7 +99,7 @@ Search::new()
 use laravel::db;
 
 Hit::search("framework -css")
-    .add(Post::query(), Post::title)
+    .add(Post::title)
     .add_full_text_with(Video::query(), Video::title, db::Search::boolean)
     .add_full_text_with(Blog::query(), (Blog::title, Blog::subtitle, Blog::body), db::Search::boolean)
     .get()
@@ -130,7 +130,6 @@ use cross_model_search::through;
 
 Hit::search("framework -css")
     .add_full_text(
-        Page::query(),
         (
             through(Page::posts, (Post::title, Post::body)),
             through(Page::sections, (Section::title, Section::subtitle, Section::body)),
@@ -163,7 +162,7 @@ On PostgreSQL, Laravel Rust reads the same `-word` syntax through `db::Search::w
 use laravel::db;
 
 Hit::search("framework -css")
-    .add(Post::query(), Post::title)
+    .add(Post::title)
     .add_full_text_with(Video::query(), Video::title, db::Search::websearch)
     .add_full_text_with(Blog::query(), (Blog::title, Blog::subtitle, Blog::body), db::Search::websearch)
     .get()
@@ -195,8 +194,8 @@ use laravel::db;
 let term = "larafel";
 
 Hit::search("")
-    .add(Post::query().filter(db::raw!("soundex(framework) = soundex({term})")), ())
-    .add(Video::query().filter(db::raw!("soundex(framework) = soundex({term})")), ())
+    .add_query(Post::query().filter(db::raw!("soundex(framework) = soundex({term})")), ())
+    .add_query(Video::query().filter(db::raw!("soundex(framework) = soundex({term})")), ())
     .get()
     .await?;
 ```
@@ -209,7 +208,7 @@ In the Laravel Rust example, `db::raw!` binds `{term}` as a parameter. A model a
 
 ## Eager Loading Relationships {#eager-loading-relationships}
 
-Eager loading relationships is fully supported as well. Add the relationships to the query you pass to `add`:
+Eager loading relationships is fully supported as well. Add the relationships to the query you pass to `add` in Laravel PHP, or to `add_query` in Laravel Rust:
 
 ::: code-group
 
@@ -221,8 +220,8 @@ Search::add(Post::with('comments'), 'title')
 
 ```rust [Laravel Rust]
 Hit::search("guitar")
-    .add(Post::query().with(Post::comments), Post::title)
-    .add(Video::query().with(Video::likes), Video::title)
+    .add_query(Post::query().with(Post::comments), Post::title)
+    .add_query(Video::query().with(Video::likes), Video::title)
     .get()
     .await?;
 ```

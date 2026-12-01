@@ -31,8 +31,8 @@ $results = Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 let hits = Hit::search("howto")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .get()
     .await?;
 ```

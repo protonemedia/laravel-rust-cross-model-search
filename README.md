@@ -39,12 +39,12 @@ pub enum Hit {
 }
 ```
 
-Then start a search with the search term, add each model's query and the columns to search through, and run it:
+Then start a search with the search term, add the columns of each model to search through, and run it:
 
 ```rust
 let hits = Hit::search("howto")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .get()
     .await?;
 

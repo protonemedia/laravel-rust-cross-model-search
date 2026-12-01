@@ -51,8 +51,8 @@ fn key_column(variant: usize) -> String {
 /// # async fn example() -> laravel::Result<()> {
 ///
 /// let hits = Hit::search("howto")
-///     .add(Post::query(), Post::title)
-///     .add(Video::query(), (Video::title, Video::subtitle))
+///     .add(Post::title)
+///     .add((Video::title, Video::subtitle))
 ///     .order_by_desc()
 ///     .get()
 ///     .await?;
@@ -111,6 +111,8 @@ struct Options {
     direction: Direction,
     /// The variants in the order that `order_by_model` gives them.
     model_order: Option<Vec<usize>>,
+    /// The order column of each variant that `order_by` sets, qualified with its table.
+    order_columns: BTreeMap<usize, String>,
     begin_with_wildcard: bool,
     end_with_wildcard: bool,
     exact: bool,
@@ -123,6 +125,7 @@ impl Default for Options {
         Self {
             direction: Direction::Asc,
             model_order: None,
+            order_columns: BTreeMap::new(),
             begin_with_wildcard: false,
             end_with_wildcard: true,
             exact: false,
@@ -145,12 +148,6 @@ impl<H: SearchResult> Search<H> {
             options: Options::default(),
         }
     }
-
-    /// Split `terms` into the words to search for, as [`parse_terms`](crate::parse_terms) does.
-    #[must_use]
-    pub fn parse_terms(terms: &str) -> Vec<String> {
-        crate::parse_terms(terms)
-    }
 }
 
 impl<H: SearchResult> Search<H> {
@@ -162,38 +159,66 @@ impl<H: SearchResult> Search<H> {
         self
     }
 
-    /// Search through the models that `query` returns, matching the terms in `columns`.
+    /// Search through every model of `columns`, matching the terms in them.
     ///
-    /// `query` is a model query, such as `Post::query()`, which may filter the models and eager
-    /// load relations with `with` or `with_count`. The search finds the models' keys with it, and
-    /// loads the models with it. `columns` is a text column (`Post::title`), a [`through`](crate::through)
-    /// column, a tuple of them, or `()` for none.
+    /// `columns` is a text column (`Post::title`), a [`through`](crate::through) column, or a tuple
+    /// of them, and the search adds the model they belong to. To filter the models or eager load
+    /// their relations, use [`add_query`](Self::add_query).
     ///
     /// The results are ordered by the model's `updated_at` column, or by its key when the model has
     /// no `updated_at`. Set another column with [`order_by`](Self::order_by).
-    pub fn add<M: Model>(self, query: Builder<M>, columns: impl IntoColumns<M>) -> Self
+    #[allow(
+        clippy::should_implement_trait,
+        reason = "`add` adds a model, as Laravel PHP's `add` does"
+    )]
+    pub fn add<M: Model>(self, columns: impl IntoColumns<M>) -> Self
+    where
+        H: FromModel<M>,
+    {
+        self.add_query(laravel::model::__query::<M>(), columns)
+    }
+
+    /// Search through the models that `query` returns, matching the terms in `columns`.
+    ///
+    /// `query` is a model query, such as `Post::query().filter(Post::is_published())`, which may
+    /// filter the models and eager load relations with `with` or `with_count`. The search finds the
+    /// models' keys with it, and loads the models with it. `columns` is what [`add`](Self::add)
+    /// takes, or `()` for none.
+    pub fn add_query<M: Model>(self, query: Builder<M>, columns: impl IntoColumns<M>) -> Self
     where
         H: FromModel<M>,
     {
         self.adding(ModelEntry::new(query, columns, None))
     }
 
-    /// Search through the models that `query` returns with the database's full-text search on
-    /// `columns`.
+    /// Search through every model of `columns` with the database's full-text search on them.
     ///
     /// On PostgreSQL and MySQL, the own columns of the model are one [`db::search`], and so are the
     /// columns of each [`through`](crate::through) relation, so each group needs one full-text
     /// index. The database reads the search as it's given, unparsed. SQLite has no full-text
     /// search, so there a term must appear in one of the columns, and a term with a `-` in front
     /// must appear in none.
-    pub fn add_full_text<M: Model>(self, query: Builder<M>, columns: impl IntoColumns<M>) -> Self
+    pub fn add_full_text<M: Model>(self, columns: impl IntoColumns<M>) -> Self
+    where
+        H: FromModel<M>,
+    {
+        self.add_full_text_query(laravel::model::__query::<M>(), columns)
+    }
+
+    /// Like [`add_full_text`](Self::add_full_text), for the models that `query` returns, as
+    /// [`add_query`](Self::add_query) takes it.
+    pub fn add_full_text_query<M: Model>(
+        self,
+        query: Builder<M>,
+        columns: impl IntoColumns<M>,
+    ) -> Self
     where
         H: FromModel<M>,
     {
         self.add_full_text_with(query, columns, |search| search)
     }
 
-    /// Like [`add_full_text`](Self::add_full_text), with `configure` choosing how the database
+    /// Like [`add_full_text_query`](Self::add_full_text_query), with `configure` choosing how the database
     /// reads the terms, such as `|search| search.boolean()` on MySQL or
     /// `|search| search.websearch()` on PostgreSQL. SQLite ignores it.
     pub fn add_full_text_with<M: Model>(
@@ -395,7 +420,14 @@ impl<H: SearchResult> Search<H> {
                         .position(|variant| *variant == entry.variant())
                         .unwrap_or(order.len())
                 });
-                entry.query(&plan, registration, rank)
+                match options.order_columns.get(&entry.variant()) {
+                    Some(column) => {
+                        entry
+                            .ordered_by(column.clone())
+                            .query(&plan, registration, rank)
+                    }
+                    None => entry.query(&plan, registration, rank),
+                }
             })
             .collect::<laravel::Result<Vec<_>>>()?;
 
@@ -460,34 +492,21 @@ fn mismatch(message: &str) -> laravel::Error {
 
 impl<H: SearchResult> Search<H> {
     /// Order the results of model `M` by `column`, instead of its `updated_at` column or key.
-    /// When the search adds `M` more than once, the column orders the model added last.
+    /// The column orders every `M` the search adds, before or after this call, and a search that
+    /// doesn't add `M` ignores it, so a model added only under a condition may still have its
+    /// order column.
     ///
     /// The search compares the order columns of all models with each other, so give them
     /// comparable types, such as each model's publication date. PostgreSQL compares them as
     /// text, which orders dates and times correctly, but not numbers.
-    ///
-    /// # Panics
-    ///
-    /// Panics when the search doesn't add `M` before ordering by its column.
-    #[track_caller]
     pub fn order_by<M: Model, T>(mut self, column: Column<M, T>) -> Self
     where
         H: FromModel<M>,
     {
-        let variant = <H as FromModel<M>>::VARIANT;
-        let Some(entry) = self
-            .entries
-            .iter_mut()
-            .rev()
-            .find(|entry| entry.variant() == variant)
-        else {
-            panic!(
-                "add `{}` to the search before ordering by its `{}` column",
-                M::META.table,
-                column.name()
-            );
-        };
-        *entry = entry.ordered_by(format!("{}.{}", M::META.table, column.name()));
+        self.options.order_columns.insert(
+            <H as FromModel<M>>::VARIANT,
+            format!("{}.{}", M::META.table, column.name()),
+        );
         self
     }
 }

@@ -9,7 +9,7 @@ description: Search several models at once, match terms with wildcards or exactl
 
 Start your search by adding one or more models to search through. Call the `add` method with the model and the column you'd like to search through, then run the search with the search term.
 
-In Laravel PHP, `add` takes the model's class name, and the `search` method takes the term and returns an Eloquent collection. In Laravel Rust, the term starts the search, `add` takes the model's query and its typed column, and the `get` method returns a `Vec` of your [result type](/installation#declaring-the-result-type):
+In Laravel PHP, `add` takes the model's class name, and the `search` method takes the term and returns an Eloquent collection. In Laravel Rust, the term starts the search, `add` takes the model's typed column, and the `get` method returns a `Vec` of your [result type](/installation#declaring-the-result-type):
 
 ::: code-group
 
@@ -23,8 +23,8 @@ $results = Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 let hits = Hit::search("howto")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .get()
     .await?;
 ```
@@ -54,8 +54,8 @@ Search::new()
 use cross_model_search::Search;
 
 Search::<Hit>::new("howto")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .get()
     .await?;
 ```
@@ -108,8 +108,8 @@ Search::new()
 ```rust [Laravel Rust]
 // user is the authenticated user.
 Hit::search("howto")
-    .when(user.is_verified(), |search| search.add(Post::query(), Post::title))
-    .when(user.is_admin(), |search| search.add(Video::query(), Video::title))
+    .when(user.is_verified(), |search| search.add(Post::title))
+    .when(user.is_admin(), |search| search.add(Video::title))
     .get()
     .await?;
 ```
@@ -132,9 +132,9 @@ Search::add(Post::class, 'title')
 ```rust [Laravel Rust]
 // minimum_views is an optional filter, such as a query parameter.
 Hit::search("howto")
-    .add(Post::query(), Post::title)
+    .add(Post::title)
     .when_some(minimum_views, |search, views| {
-        search.add(Video::query().filter(Video::views.ge(views)), Video::title)
+        search.add_query(Video::query().filter(Video::views.ge(views)), Video::title)
     })
     .get()
     .await?;
@@ -166,8 +166,8 @@ fn newest_first(search: Search<Hit>) -> Search<Hit> {
 pub async fn latest(terms: &str) -> laravel::Result<Vec<Hit>> {
     newest_first(
         Hit::search(terms)
-            .add(Post::query(), Post::title)
-            .add(Video::query(), Video::title),
+            .add(Post::title)
+            .add(Video::title),
     )
     .get()
     .await
@@ -197,8 +197,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("os")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .begin_with_wildcard(true)
     .get()
     .await?;
@@ -222,8 +222,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("os")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .begin_with_wildcard(true)
     .end_with_wildcard(false)
     .get()
@@ -257,8 +257,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("Laravel")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .exact_match()
     .get()
     .await?;
@@ -283,7 +283,7 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("laravel")
-    .add(Post::query(), Post::title)
+    .add(Post::title)
     .exact_match()
     .ignore_case(true)
     .get()
@@ -308,8 +308,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("\"macos big sur\"")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .get()
     .await?;
 ```
@@ -329,8 +329,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("macos big sur")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .dont_parse_term()
     .get()
     .await?;
@@ -359,8 +359,8 @@ Search::add(Post::class, 'title', 'published_at')
 
 ```rust [Laravel Rust]
 Hit::search("learn")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .order_by(Post::published_at)
     .order_by(Video::released_at)
     .order_by_desc()
@@ -370,7 +370,7 @@ Hit::search("learn")
 
 :::
 
-Laravel Rust's `order_by` orders the model that the column belongs to, so `Post::published_at` orders the posts. The model must be in the search, and a search that adds the same model twice orders the one added last.
+Laravel Rust's `order_by` orders the model that the column belongs to, so `Post::published_at` orders the posts, wherever you call it in the chain. A search that doesn't add the model ignores its order column, so a model you add with `when` may keep an unconditional `order_by`.
 
 The search compares the order columns of all models with each other, so give them comparable types, such as each model's publication date. On PostgreSQL, the order columns are compared as text, because PostgreSQL combines the rows of a union only when each column has one type. Dates and times sort correctly as text, but numbers don't: `10` sorts before `9`.
 
@@ -396,7 +396,7 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("Apple iPad")
-    .add(Post::query(), Post::title)
+    .add(Post::title)
     .begin_with_wildcard(true)
     .order_by_relevance()
     .get()
@@ -428,9 +428,9 @@ Search::new()
 
 ```rust [Laravel Rust]
 Hit::search("Artisan School")
-    .add(Comment::query(), Comment::body)
-    .add(Post::query(), Post::title)
-    .add(Video::query(), (Video::title, Video::description))
+    .add(Comment::body)
+    .add(Post::title)
+    .add((Video::title, Video::description))
     .order_by_model::<(Post, Video, Comment)>()
     .get()
     .await?;
@@ -457,8 +457,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("build")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .paginate(15)
     .await?;
 ```
@@ -478,8 +478,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("build")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .paginate(15)
     .page_name("page")
     .page(1)
@@ -503,8 +503,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("build")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .simple_paginate(15)
     .await?;
 ```
@@ -529,8 +529,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("build")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .paginate(15)
     .await?;
 ```
@@ -551,8 +551,8 @@ Search::add(Post::class, 'title')
 
 ```rust [Laravel Rust]
 Hit::search("build")
-    .add(Post::query(), Post::title)
-    .add(Video::query(), Video::title)
+    .add(Post::title)
+    .add(Video::title)
     .paginate(15)
     .await?
     .appends([("filter", "active"), ("sort", "date")]);
