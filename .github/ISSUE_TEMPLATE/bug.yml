@@ -1,0 +1,69 @@
+name: Bug report
+description: Report a reproducible problem with the crate
+labels: [bug]
+body:
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: What happened?
+          description: Describe what you expected to happen and what happened instead.
+      validations:
+          required: true
+
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: How can we reproduce the bug?
+          description: Include a minimal Rust example with your `SearchResult` enum, the models it holds and the search you ran. The output of `to_sql` helps too.
+          render: rust
+      validations:
+          required: true
+
+    - type: input
+      id: crate-version
+      attributes:
+          label: Crate version
+          description: The laravel-cross-model-search version or Git revision.
+      validations:
+          required: true
+
+    - type: input
+      id: laravel-rust-version
+      attributes:
+          label: laravel-rust version
+          description: The output of `cargo tree -i laravel-rust --depth 0`.
+      validations:
+          required: true
+
+    - type: textarea
+      id: rust-version
+      attributes:
+          label: Rust version
+          description: The output of `rustc --version`.
+          render: text
+      validations:
+          required: true
+
+    - type: dropdown
+      id: databases
+      attributes:
+          label: Databases
+          description: The databases on which the search fails.
+          multiple: true
+          options:
+              - MySQL
+              - PostgreSQL
+              - SQLite
+      validations:
+          required: true
+
+    - type: input
+      id: database-version
+      attributes:
+          label: Database version
+          description: Such as MySQL 8.4 or PostgreSQL 17.
+
+    - type: textarea
+      id: notes
+      attributes:
+          label: Additional context
