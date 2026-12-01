@@ -3,7 +3,7 @@
 /// A search can't order by relevance when it looks through a relation, because relevance counts
 /// how often the terms appear in the model's own columns.
 ///
-/// [`Search::search`](crate::Search::search) returns it inside a `laravel::Error`, which responds
+/// Running the search, such as with [`get`](crate::Search::get), returns it inside a `laravel::Error`, which responds
 /// with a `500`. Check for it with `error.is::<OrderByRelevanceError>()`.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 #[error("You can't order by relevance if you're searching through nested relations.")]

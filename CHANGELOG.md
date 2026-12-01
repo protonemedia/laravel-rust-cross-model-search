@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to `laravel-cross-model-search` will be documented in this file.
+
+## 0.1.0-beta.1 - Unreleased
+
+The first beta of Cross Model Search for Laravel Rust. Releases before 1.0 may include breaking changes to its API.
+
+* Search through multiple models at once with `Hit::search(terms)`, where `Hit` is an enum that derives `SearchResult` with a variant for each model.
+* Add a model with `add(Post::title)`, or constrain it and eager load its relationships with `add_query`.
+* Search through one or more columns, and through (nested) relationships with `through`.
+* Full-text search on MySQL and PostgreSQL with `add_full_text`, and a `LIKE` fallback on SQLite.
+* Sort by each model's order column, by relevance, or by model type.
+* Pagination and simple pagination that read the page from the request and keep its query string.
+* Count the results with `count`, and inspect the query with `to_sql`.
+* Wildcards, exact matches, case-insensitive matching, and the `parse_terms` parser.

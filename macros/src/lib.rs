@@ -1,4 +1,4 @@
-//! The `SearchResult` derive of `laravel-rust-cross-model-search`. Use it through the
+//! The `SearchResult` derive of `laravel-cross-model-search`. Use it through the
 //! `cross_model_search` crate, which re-exports it.
 
 use proc_macro::TokenStream;

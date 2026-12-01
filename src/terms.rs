@@ -4,7 +4,7 @@
 ///
 /// Spaces separate the terms, and double quotes keep a phrase together, so `"macos big sur" apple`
 /// is two terms: `macos big sur` and `apple`. Inside quotes, two double quotes stand for one. Empty
-/// terms are left out. This is the parser that [`Search::search`](crate::Search::search) uses,
+/// terms are left out. This is the parser that a [`Search`](crate::Search) uses,
 /// unless [`dont_parse_term`](crate::Search::dont_parse_term) turns it off.
 ///
 /// ```

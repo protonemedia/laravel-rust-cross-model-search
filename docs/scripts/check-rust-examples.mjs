@@ -142,7 +142,7 @@ publish = false
 [workspace]
 
 [dependencies]
-cross_model_search = { package = "laravel-rust-cross-model-search", path = "../.." }
+cross_model_search = { package = "laravel-cross-model-search", path = "../.." }
 laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -1599,6 +1599,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "laravel-cross-model-search"
+version = "0.1.0-beta.1"
+dependencies = [
+ "laravel-cross-model-search-macros",
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "laravel-cross-model-search-macros"
+version = "0.1.0-beta.1"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "laravel-rust"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1787,27 +1808,6 @@ dependencies = [
  "url",
  "uuid",
  "zeroize",
-]
-
-[[package]]
-name = "laravel-rust-cross-model-search"
-version = "0.1.0"
-dependencies = [
- "laravel-rust",
- "laravel-rust-cross-model-search-macros",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
-]
-
-[[package]]
-name = "laravel-rust-cross-model-search-macros"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]

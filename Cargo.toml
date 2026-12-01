@@ -1,13 +1,20 @@
 [package]
-name = "laravel-rust-cross-model-search"
-version = "0.1.0"
+name = "laravel-cross-model-search"
+version = "0.1.0-beta.1"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
 description = "Search through several models at once and get one ordered, paginated list of mixed models, for Laravel Rust"
 documentation = "https://protone.media/open-source-docs/laravel-cross-model-search/introduction"
+repository = "https://github.com/protonemedia/laravel-rust-cross-model-search"
 readme = "README.md"
-publish = false
+keywords = ["laravel", "search", "database", "pagination", "models"]
+categories = ["database", "web-programming"]
+include = ["/src", "/README.md", "/LICENSE.md", "/CHANGELOG.md"]
+
+[package.metadata.docs.rs]
+# Laravel Rust's database layer needs a driver to compile; an application enables its own.
+features = ["laravel/database-sqlite"]
 
 [lib]
 name = "cross_model_search"
@@ -17,7 +24,7 @@ members = [".", "macros"]
 
 [dependencies]
 laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"] }
-cross-model-search-macros = { package = "laravel-rust-cross-model-search-macros", path = "macros" }
+cross-model-search-macros = { package = "laravel-cross-model-search-macros", version = "=0.1.0-beta.1", path = "macros" }
 thiserror = "2"
 
 [dev-dependencies]
