@@ -2,7 +2,11 @@
 
 All notable changes to `laravel-cross-model-search` will be documented in this file.
 
-## 0.1.0-beta.1 - Unreleased
+## Unreleased
+
+- Add a required `query` method to `FromModel`, which starts the query that `add` searches through. The derive generates it from each model's `query` method. Add it to each `FromModel` implementation you wrote by hand.
+
+## 0.1.0-beta.1 - 2026-12-01
 
 The first beta of Cross Model Search for Laravel Rust. Releases before 1.0 may include breaking changes to its API.
 

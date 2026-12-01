@@ -175,7 +175,7 @@ impl<H: SearchResult> Search<H> {
     where
         H: FromModel<M>,
     {
-        self.add_query(laravel::model::__query::<M>(), columns)
+        self.add_query(<H as FromModel<M>>::query(), columns)
     }
 
     /// Search through the models that `query` returns, matching the terms in `columns`.
@@ -202,7 +202,7 @@ impl<H: SearchResult> Search<H> {
     where
         H: FromModel<M>,
     {
-        self.add_full_text_query(laravel::model::__query::<M>(), columns)
+        self.add_full_text_query(<H as FromModel<M>>::query(), columns)
     }
 
     /// Like [`add_full_text`](Self::add_full_text), for the models that `query` returns, as
@@ -229,7 +229,7 @@ impl<H: SearchResult> Search<H> {
     where
         H: FromModel<M>,
     {
-        self.add_full_text_query_with(laravel::model::__query::<M>(), columns, configure)
+        self.add_full_text_query_with(<H as FromModel<M>>::query(), columns, configure)
     }
 
     /// Like [`add_full_text_with`](Self::add_full_text_with), for the models that `query` returns,

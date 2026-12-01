@@ -75,7 +75,7 @@ pub use cross_model_search_macros::SearchResult;
 #[doc(hidden)]
 pub mod __private {
     pub use laravel::Result;
-    pub use laravel::db::AnyRow;
+    pub use laravel::db::{AnyRow, Builder};
 
     use crate::Key;
 

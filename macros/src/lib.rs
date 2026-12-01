@@ -64,6 +64,10 @@ fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
                 fn from_model(model: #model) -> Self {
                     Self::#ident(model)
                 }
+
+                fn query() -> #krate::__private::Builder<#model> {
+                    <#model>::query()
+                }
             }
         });
     }

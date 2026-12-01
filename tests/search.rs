@@ -1386,7 +1386,7 @@ async fn an_excluded_word_keeps_rows_with_empty_columns() -> laravel::Result<()>
 /// Not in the PHP tests: `SearchResult` implemented by hand instead of derived.
 mod by_hand {
     use cross_model_search::{FromModel, Key, SearchResult};
-    use laravel::db::AnyRow;
+    use laravel::db::{AnyRow, Builder};
 
     use super::support::{Post, Video};
 
@@ -1410,6 +1410,10 @@ mod by_hand {
         fn from_model(model: Post) -> Self {
             Self::Post(model)
         }
+
+        fn query() -> Builder<Post> {
+            Post::query()
+        }
     }
 
     impl FromModel<Video> for Found {
@@ -1417,6 +1421,10 @@ mod by_hand {
 
         fn from_model(model: Video) -> Self {
             Self::Video(model)
+        }
+
+        fn query() -> Builder<Video> {
+            Video::query()
         }
     }
 }
