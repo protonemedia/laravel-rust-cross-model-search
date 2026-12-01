@@ -22,6 +22,21 @@ name = "cross_model_search"
 [workspace]
 members = [".", "macros"]
 
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+return_self_not_must_use = "warn"
+redundant_clone = "warn"
+manual_let_else = "warn"
+cloned_instead_of_copied = "warn"
+flat_map_option = "warn"
+needless_pass_by_ref_mut = "warn"
+
+[lints]
+workspace = true
+
 [dependencies]
 laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"] }
 cross-model-search-macros = { package = "laravel-cross-model-search-macros", version = "=0.1.0-beta.1", path = "macros" }

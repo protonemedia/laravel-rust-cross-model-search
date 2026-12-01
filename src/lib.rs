@@ -38,6 +38,8 @@
 //!
 //! The documentation in `docs/` covers each feature in Laravel PHP and Laravel Rust.
 
+#![warn(missing_docs)]
+
 mod columns;
 mod error;
 mod result;
