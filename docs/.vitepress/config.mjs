@@ -15,8 +15,8 @@ const PRODUCTION = process.env.NODE_ENV === 'production'
 const SITE_PATH = '/open-source-docs/laravel-cross-model-search/'
 const sharedConfig = createInertiaUiDocsConfig({ productSlug: 'laravel-cross-model-search' })
 const DOCS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const SITE_NAME = 'Laravel Cross Eloquent Search Documentation'
-const SITE_TITLE_SUFFIX = 'Laravel Cross Eloquent Search'
+const SITE_NAME = 'Cross Model Search Documentation'
+const SITE_TITLE_SUFFIX = 'Cross Model Search'
 const SITE_URL = 'https://protone.media/open-source-docs/laravel-cross-model-search'
 const SITE_BASE_URL = 'https://protone.media/open-source-docs/laravel-cross-model-search'
 const SITE_DESCRIPTION =
@@ -74,7 +74,7 @@ export default defineConfig({
         // The protone.media block instead of the Inertia UI logo; the Inertia UI colors stay.
         logo: { src: '/protone-block.svg', alt: 'Protone Media' },
         logoLink: PRODUCTION ? `${SITE_PATH}introduction` : sharedConfig.themeConfig.logoLink,
-        siteTitle: 'Cross Eloquent Search Documentation',
+        siteTitle: 'Cross Model Search Documentation',
         sidebarMenuLabel: 'Content',
 
         nav: [
