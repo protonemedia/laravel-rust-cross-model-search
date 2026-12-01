@@ -1,0 +1,27 @@
+[package]
+name = "laravel-rust-cross-model-search"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "Search through several models at once and get one ordered, paginated list of mixed models, for Laravel Rust"
+documentation = "https://protone.media/open-source-docs/laravel-cross-eloquent-search/introduction"
+readme = "README.md"
+publish = false
+
+[lib]
+name = "cross_model_search"
+
+[workspace]
+members = [".", "macros"]
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"] }
+cross-model-search-macros = { package = "laravel-rust-cross-model-search-macros", path = "macros" }
+thiserror = "2"
+
+[dev-dependencies]
+laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
