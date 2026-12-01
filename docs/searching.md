@@ -78,6 +78,7 @@ foreach ($results as $result) {
 ```
 
 ```rust [Laravel Rust]
+# let hits = Hit::search("howto").add(Post::title).add(Video::title).get().await?;
 for hit in &hits {
     match hit {
         Hit::Post(post) => println!("Post: {}", post.title),

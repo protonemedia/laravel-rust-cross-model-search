@@ -10,7 +10,7 @@ repository = "https://github.com/protonemedia/laravel-rust-cross-model-search"
 readme = "README.md"
 keywords = ["laravel", "search", "database", "pagination", "models"]
 categories = ["database", "web-programming"]
-include = ["/src", "/README.md", "/LICENSE.md", "/CHANGELOG.md"]
+include = ["/src", "/build.rs", "/README.md", "/LICENSE.md", "/CHANGELOG.md"]
 
 [package.metadata.docs.rs]
 # Laravel Rust's database layer needs a driver to compile; an application enables its own.

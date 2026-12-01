@@ -9,6 +9,8 @@
 // body of `async fn example(user, hits, minimum_views)`, so `?`, `.await`, and the variables that the examples
 // assume work, and the value of its last statement or `let` is what it returned.
 //
+// Lines that start with `# ` are setup that the docs site hides, as in rustdoc, and compile with the example.
+//
 // Directives, in an HTML comment in the three lines before a block or its code group:
 //   <!-- rust-check: in-prelude -->      the prelude already contains the block; check that it still does
 //   <!-- rust-check: run search() -->    run an item block by awaiting `search()` from its module
@@ -26,7 +28,13 @@ const OUT = path.join(PACKAGE_ROOT, 'target', 'docs-examples')
 const ITEM = /^(#\[|#!\[|pub |enum |struct |impl[ <]|fn |async fn |mod |trait |const |static |type )/m
 const compileOnly = process.argv.includes('--compile-only')
 
-const blocks = markdownPages().flatMap((page) => codeBlocks(page).filter((block) => block.lang === 'rust'))
+// A line that starts with `# `, or a lone `#`, is setup that the docs site hides, as in rustdoc. It runs with the example.
+const withSetup = (code) => code.replace(/^#( |$)/gm, '')
+const blocks = markdownPages().flatMap((page) =>
+    codeBlocks(page)
+        .filter((block) => block.lang === 'rust')
+        .map((block) => ({ ...block, code: withSetup(block.code) })),
+)
 const prelude = fs.readFileSync(path.join(DOCS_ROOT, 'scripts', 'rust-examples', 'prelude.rs'), 'utf-8')
 const squash = (text) => text.replace(/\s+/g, ' ').trim()
 
