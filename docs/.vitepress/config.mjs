@@ -9,16 +9,16 @@ import llmstxt from 'vitepress-plugin-llms'
 
 import { docsSections } from './sections.mjs'
 
-// Production builds are served from protone.media/open-source-docs/laravel-cross-eloquent-search (see wrangler.jsonc),
+// Production builds are served from protone.media/open-source-docs/laravel-cross-model-search (see wrangler.jsonc),
 // not from the theme's default /<productSlug>/docs/ path on inertiaui.com.
 const PRODUCTION = process.env.NODE_ENV === 'production'
-const SITE_PATH = '/open-source-docs/laravel-cross-eloquent-search/'
-const sharedConfig = createInertiaUiDocsConfig({ productSlug: 'laravel-cross-eloquent-search' })
+const SITE_PATH = '/open-source-docs/laravel-cross-model-search/'
+const sharedConfig = createInertiaUiDocsConfig({ productSlug: 'laravel-cross-model-search' })
 const DOCS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE_NAME = 'Laravel Cross Eloquent Search Documentation'
 const SITE_TITLE_SUFFIX = 'Laravel Cross Eloquent Search'
-const SITE_URL = 'https://protone.media/open-source-docs/laravel-cross-eloquent-search'
-const SITE_BASE_URL = 'https://protone.media/open-source-docs/laravel-cross-eloquent-search'
+const SITE_URL = 'https://protone.media/open-source-docs/laravel-cross-model-search'
+const SITE_BASE_URL = 'https://protone.media/open-source-docs/laravel-cross-model-search'
 const SITE_DESCRIPTION =
     'Search through multiple models at once with Laravel PHP or Laravel Rust. Sort, paginate, and eager load one combined result.'
 const OG_IMAGE = 'https://inertiaui.com/socialcard.jpeg'

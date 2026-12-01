@@ -1,5 +1,5 @@
 {
-    "name": "laravel-cross-eloquent-search-docs",
+    "name": "laravel-cross-model-search-docs",
     "private": true,
     "scripts": {
         "docs:dev": "vitepress dev --host 127.0.0.1 --port 5180 --strictPort",

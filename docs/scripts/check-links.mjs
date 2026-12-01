@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the built site: every internal link and #anchor resolves, every sidebar entry has a page, every page
 // is in the sidebar, and no page loads an external script. Run `pnpm docs:build` first; this reads its output
-// (the production build in dist/open-source-docs/laravel-cross-eloquent-search, or the development build in dist).
+// (the production build in dist/open-source-docs/laravel-cross-model-search, or the development build in dist).
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -9,9 +9,9 @@ import path from 'node:path'
 import { docsSections } from '../.vitepress/sections.mjs'
 import { DOCS_ROOT, markdownPages } from './lib/markdown.mjs'
 
-const production = path.join(DOCS_ROOT, 'dist', 'open-source-docs', 'laravel-cross-eloquent-search')
+const production = path.join(DOCS_ROOT, 'dist', 'open-source-docs', 'laravel-cross-model-search')
 const root = fs.existsSync(production) ? production : path.join(DOCS_ROOT, 'dist')
-const base = root === production ? '/open-source-docs/laravel-cross-eloquent-search/' : '/'
+const base = root === production ? '/open-source-docs/laravel-cross-model-search/' : '/'
 const problems = []
 
 if (!fs.existsSync(path.join(root, 'index.html'))) {

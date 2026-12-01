@@ -9,7 +9,7 @@ Using Laravel PHP? Use [Laravel Cross Eloquent Search](https://github.com/proton
 
 ## Documentation
 
-**Read the documentation at [protone.media/open-source-docs/laravel-cross-eloquent-search](https://protone.media/open-source-docs/laravel-cross-eloquent-search/introduction).**
+**Read the documentation at [protone.media/open-source-docs/laravel-cross-model-search](https://protone.media/open-source-docs/laravel-cross-model-search/introduction).**
 
 It covers installation, searching, sorting, pagination, relationships, full-text search, and eager loading. Its source lives in the [`docs`](docs) directory.
 
@@ -56,7 +56,7 @@ for hit in &hits {
 }
 ```
 
-The [documentation](https://protone.media/open-source-docs/laravel-cross-eloquent-search/searching) covers everything else a search may do, from wildcards and sorting to pagination and relationships.
+The [documentation](https://protone.media/open-source-docs/laravel-cross-model-search/searching) covers everything else a search may do, from wildcards and sorting to pagination and relationships.
 
 ## Testing
 
@@ -64,7 +64,7 @@ The [documentation](https://protone.media/open-source-docs/laravel-cross-eloquen
 cargo test
 ```
 
-The tests run against in-memory SQLite, and compare the SQL that a search compiles for MySQL and PostgreSQL. The documentation's [Community](https://protone.media/open-source-docs/laravel-cross-eloquent-search/community#testing) page describes the checks of the documentation itself.
+The tests run against in-memory SQLite, and compare the SQL that a search compiles for MySQL and PostgreSQL. The documentation's [Community](https://protone.media/open-source-docs/laravel-cross-model-search/community#testing) page describes the checks of the documentation itself.
 
 ## License
 

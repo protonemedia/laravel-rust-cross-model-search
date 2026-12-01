@@ -19,7 +19,7 @@ const Layout = () =>
     })
 
 export default createInertiaUiTheme(DefaultTheme, {
-    codeGroupStorageKey: 'inertiauiCrossEloquentSearchCodeGroupTab',
+    codeGroupStorageKey: 'inertiauiCrossModelSearchCodeGroupTab',
     Layout,
     useRoute,
 })
