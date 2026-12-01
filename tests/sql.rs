@@ -140,11 +140,7 @@ async fn whole_terms_and_exact_matches_ignoring_case_compare_lowercase_values() 
 async fn postgres_full_text_searches_each_group_of_columns() {
     let search = |terms: &str| {
         Hit::search(terms)
-            .add_full_text_with(
-                Blog::query(),
-                (Blog::title, Blog::body),
-                db::Search::websearch,
-            )
+            .add_full_text_with((Blog::title, Blog::body), db::Search::websearch)
             .add_full_text((
                 Video::title,
                 through(Video::pages, (Page::title, Page::body)),
@@ -186,11 +182,7 @@ async fn mysql_full_text_searches_in_boolean_mode_and_orders_by_its_score() {
     let search = |terms: &str| {
         Hit::search(terms)
             .add(Post::title)
-            .add_full_text_with(
-                Blog::query(),
-                (Blog::title, Blog::body),
-                db::Search::boolean,
-            )
+            .add_full_text_with((Blog::title, Blog::body), db::Search::boolean)
             .order_by_relevance()
             .when(true, |search| search)
     };
@@ -233,7 +225,7 @@ async fn postgres_orders_full_text_searches_by_their_rank_and_escapes_counted_te
     let search = |terms: &str| {
         Hit::search(terms)
             .add(Post::title)
-            .add_full_text_with(Blog::query(), Blog::title, db::Search::websearch)
+            .add_full_text_with(Blog::title, db::Search::websearch)
             .order_by_relevance()
             .when(true, |search| search)
     };
@@ -260,12 +252,12 @@ async fn postgres_orders_full_text_searches_by_their_rank_and_escapes_counted_te
 async fn a_full_text_mode_of_another_database_fails_to_compile() {
     let boolean = |terms: &str| {
         Hit::search(terms)
-            .add_full_text_with(Blog::query(), Blog::title, db::Search::boolean)
+            .add_full_text_with(Blog::title, db::Search::boolean)
             .when(true, |search| search)
     };
     let websearch = |terms: &str| {
         Hit::search(terms)
-            .add_full_text_with(Blog::query(), Blog::title, db::Search::websearch)
+            .add_full_text_with(Blog::title, db::Search::websearch)
             .when(true, |search| search)
     };
 
@@ -285,11 +277,7 @@ async fn a_full_text_mode_of_another_database_fails_to_compile() {
 async fn sqlite_matches_full_text_terms_with_like() {
     let search = |terms: &str| {
         Hit::search(terms)
-            .add_full_text_with(
-                Blog::query(),
-                (Blog::title, Blog::body),
-                db::Search::boolean,
-            )
+            .add_full_text_with((Blog::title, Blog::body), db::Search::boolean)
             .add_full_text(Page::subtitle)
             .when(true, |search| search)
     };
@@ -346,4 +334,38 @@ async fn a_search_without_terms_selects_every_row() {
         )
     );
     assert!(bindings.is_empty());
+}
+
+#[tokio::test]
+async fn mysql_full_text_with_a_mode_takes_the_model_from_its_columns_or_a_query() {
+    let inferred =
+        |terms: &str| Hit::search(terms).add_full_text_with(Blog::title, db::Search::boolean);
+    let queried = |terms: &str| {
+        Hit::search(terms).add_full_text_query_with(Blog::query(), Blog::title, db::Search::boolean)
+    };
+    let constrained = |terms: &str| {
+        Hit::search(terms).add_full_text_query_with(
+            Blog::query().filter(Blog::id.gt(1)),
+            Blog::title,
+            db::Search::boolean,
+        )
+    };
+
+    let (sql, _) = compiled("mysql", inferred, "framework -css").await.unwrap();
+
+    assert!(sql.contains("in boolean mode"), "{sql}");
+    assert_eq!(
+        compiled("mysql", queried, "framework -css")
+            .await
+            .unwrap()
+            .0,
+        sql
+    );
+
+    let (sql, _) = compiled("mysql", constrained, "framework -css")
+        .await
+        .unwrap();
+
+    assert!(sql.contains("in boolean mode"), "{sql}");
+    assert!(sql.contains("`blogs`.`id` > ?"), "{sql}");
 }

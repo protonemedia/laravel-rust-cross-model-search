@@ -215,13 +215,26 @@ impl<H: SearchResult> Search<H> {
     where
         H: FromModel<M>,
     {
-        self.add_full_text_with(query, columns, |search| search)
+        self.add_full_text_query_with(query, columns, |search| search)
     }
 
-    /// Like [`add_full_text_query`](Self::add_full_text_query), with `configure` choosing how the database
-    /// reads the terms, such as `|search| search.boolean()` on MySQL or
-    /// `|search| search.websearch()` on PostgreSQL. SQLite ignores it.
+    /// Like [`add_full_text`](Self::add_full_text), with `configure` choosing how the database
+    /// reads the terms, such as `db::Search::boolean` on MySQL or `db::Search::websearch` on
+    /// PostgreSQL. SQLite ignores it.
     pub fn add_full_text_with<M: Model>(
+        self,
+        columns: impl IntoColumns<M>,
+        configure: impl Fn(db::Search) -> db::Search + Send + Sync + 'static,
+    ) -> Self
+    where
+        H: FromModel<M>,
+    {
+        self.add_full_text_query_with(laravel::model::__query::<M>(), columns, configure)
+    }
+
+    /// Like [`add_full_text_with`](Self::add_full_text_with), for the models that `query` returns,
+    /// as [`add_query`](Self::add_query) takes it.
+    pub fn add_full_text_query_with<M: Model>(
         self,
         query: Builder<M>,
         columns: impl IntoColumns<M>,

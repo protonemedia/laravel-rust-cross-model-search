@@ -1136,16 +1136,12 @@ async fn full_text_searches_beside_like_searches() -> laravel::Result<()> {
             &Hit::search("framework -css")
                 .begin_with_wildcard(true)
                 .add(Post::title)
-                .add_full_text_with(
-                    Blog::query(),
-                    (Blog::title, Blog::subtitle, Blog::body),
-                    |search| search.boolean(),
-                )
-                .add_full_text_with(
-                    Page::query(),
-                    (Page::title, Page::subtitle, Page::body),
-                    |search| search.boolean(),
-                )
+                .add_full_text_with((Blog::title, Blog::subtitle, Blog::body), |search| {
+                    search.boolean()
+                })
+                .add_full_text_with((Page::title, Page::subtitle, Page::body), |search| {
+                    search.boolean()
+                })
                 .get()
                 .await?,
         );

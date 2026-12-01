@@ -48,9 +48,9 @@ try {
 ```
 
 ```rust [Laravel Rust]
-use cross_model_search::{OrderByRelevanceError, Search, through};
+use cross_model_search::{OrderByRelevanceError, through};
 
-let search: Search<Hit> = Hit::search("solution").add(through(Post::comments, Comment::body));
+let search = Hit::search("solution").add(through(Post::comments, Comment::body));
 
 let hits = match search.clone().order_by_relevance().get().await {
     Err(error) if error.is::<OrderByRelevanceError>() => search.get().await?,

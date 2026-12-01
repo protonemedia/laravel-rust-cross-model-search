@@ -32,7 +32,7 @@ Both implementations search several models with one union query, sort and pagina
 | [Full-text relationships](/columns-and-relationships#searching-relationships) | `['posts' => ['title', 'body']]` | `through(Page::posts, (Post::title, Post::body))` |
 | [Order column](/searching#ordering-by-a-column) | Third argument of `add`, or `orderBy('published_at')` after `add` | `order_by(Post::published_at)` |
 | [Order by model](/searching#ordering-by-model-type) | `orderByModel([Post::class, Video::class])` | `order_by_model::<(Post, Video)>()` |
-| [Full-text mode](/columns-and-relationships#full-text-search) | `addFullText(Video::class, 'title', ['mode' => 'boolean'])` | `add_full_text_with(Video::query(), Video::title, db::Search::boolean)` |
+| [Full-text mode](/columns-and-relationships#full-text-search) | `addFullText(Video::class, 'title', ['mode' => 'boolean'])` | `add_full_text_with(Video::title, db::Search::boolean)` |
 | [Options](/searching#matching-terms) | `beginWithWildcard()`, `endWithWildcard(false)`, `ignoreCase()` | `begin_with_wildcard(true)`, `end_with_wildcard(false)`, `ignore_case(true)` |
 | [Optional values](/searching#conditional-clauses) | `when($value, fn ($search, $value) => ...)` | `when_some(value, \|search, value\| ...)` |
 | [Paginate](/searching#pagination) | `paginate($perPage = 15, $pageName = 'page', $page = null)` before `search` | `paginate(15).page_name("page").page(1)`, then `.await` |

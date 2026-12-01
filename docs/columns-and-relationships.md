@@ -83,7 +83,7 @@ Ordering by relevance isn't supported when you search through relationships. See
 
 ## Full-Text Search {#full-text-search}
 
-The `addFullText` method searches a model with your database's native full-text search, and its options choose how the database reads the terms, such as MySQL's boolean mode. In Laravel Rust, the `add_full_text` method takes the model's columns, as `add` does. The `add_full_text_query` method also takes a query that constrains the model, and the `add_full_text_with` method takes a query and a function that configures the framework's `db::search` condition:
+The `addFullText` method searches a model with your database's native full-text search, and its options choose how the database reads the terms, such as MySQL's boolean mode. In Laravel Rust, the `add_full_text` method takes the model's columns, as `add` does, and the `add_full_text_with` method also takes a function that configures the framework's `db::search` condition. To constrain the model, pass a query first to `add_full_text_query` or `add_full_text_query_with`:
 
 ::: code-group
 
@@ -100,8 +100,8 @@ use laravel::db;
 
 Hit::search("framework -css")
     .add(Post::title)
-    .add_full_text_with(Video::query(), Video::title, db::Search::boolean)
-    .add_full_text_with(Blog::query(), (Blog::title, Blog::subtitle, Blog::body), db::Search::boolean)
+    .add_full_text_with(Video::title, db::Search::boolean)
+    .add_full_text_with((Blog::title, Blog::subtitle, Blog::body), db::Search::boolean)
     .get()
     .await?;
 ```
@@ -163,8 +163,8 @@ use laravel::db;
 
 Hit::search("framework -css")
     .add(Post::title)
-    .add_full_text_with(Video::query(), Video::title, db::Search::websearch)
-    .add_full_text_with(Blog::query(), (Blog::title, Blog::subtitle, Blog::body), db::Search::websearch)
+    .add_full_text_with(Video::title, db::Search::websearch)
+    .add_full_text_with((Blog::title, Blog::subtitle, Blog::body), db::Search::websearch)
     .get()
     .await?;
 ```
