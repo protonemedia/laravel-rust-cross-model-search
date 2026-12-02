@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-cross-model-search` will be documented in this file.
 
+## 0.1.0-beta.4 - 2026-12-02
+
+- Document how to leave out soft-deleted models, which Laravel Rust doesn't filter with a global scope.
+- Document that SQLite timestamps written by Laravel PHP and Laravel Rust don't sort together.
+- Add a skill for coding agents in `skills/laravel-cross-model-search`.
+
 ## 0.1.0-beta.3 - 2026-12-02
 
 - Remove the `bool` argument from `begin_with_wildcard` and `ignore_case`. Call `begin_with_wildcard()` instead of `begin_with_wildcard(true)`, and `ignore_case()` instead of `ignore_case(true)`.
