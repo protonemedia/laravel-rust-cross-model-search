@@ -1,15 +1,5 @@
 //! The errors of a search, which convert into `laravel::Error`.
 
-/// A search can't order by relevance when it looks through a relation, because relevance counts
-/// how often the terms appear in the model's own columns.
-///
-/// Running the search, such as with [`get`](crate::Search::get), returns it inside a `laravel::Error`, which responds
-/// with a `500`. Check for it with `error.is::<OrderByRelevanceError>()`.
-#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
-#[non_exhaustive]
-#[error("You can't order by relevance if you're searching through nested relations.")]
-pub struct OrderByRelevanceError;
-
 /// A search needs at least one model to search through.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]

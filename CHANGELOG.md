@@ -6,6 +6,7 @@ All notable changes to `laravel-cross-model-search` will be documented in this f
 
 - Remove the `bool` argument from `begin_with_wildcard` and `ignore_case`. Call `begin_with_wildcard()` instead of `begin_with_wildcard(true)`, and `ignore_case()` instead of `ignore_case(true)`.
 - Replace `end_with_wildcard(false)` with `dont_end_with_wildcard()`.
+- Order by relevance through a `through` relation instead of failing. Relevance counts the terms in each model's own columns only, so a model that matches only through a relation ranks last. Remove `OrderByRelevanceError`.
 
 ## 0.1.0-beta.2 - 2026-12-02
 

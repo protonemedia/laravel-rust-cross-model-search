@@ -79,7 +79,7 @@ Hit::search("solution")
 
 A model matches when at least one of its related models matches. The Laravel Rust compiler checks each step, so `through(Post::comments, Video::title)` doesn't compile. You may mix a model's own columns with its relationships, such as `['title', 'comments.body']` or `(Post::title, through(Post::comments, Comment::body))`.
 
-Ordering by relevance isn't supported when you search through relationships. See [Ordering by Relevance](/searching#ordering-by-relevance) for details.
+Laravel PHP doesn't support ordering by relevance when you search through relationships, and Laravel Rust counts only the model's own columns. See [Ordering by Relevance](/searching#ordering-by-relevance) for details.
 
 ## Full-Text Search {#full-text-search}
 

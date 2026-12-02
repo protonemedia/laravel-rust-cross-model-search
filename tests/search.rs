@@ -3,7 +3,7 @@
 
 mod support;
 
-use cross_model_search::{OrderByRelevanceError, Search, parse_terms, through};
+use cross_model_search::{Search, parse_terms, through};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -873,26 +873,29 @@ async fn orders_by_relevance_within_each_model() -> laravel::Result<()> {
     .await
 }
 
-/// `it_cant_order_by_relevance_when_searching_through_nested_relationships`
+/// Laravel PHP throws in `it_cant_order_by_relevance_when_searching_through_nested_relationships`.
 #[tokio::test]
-async fn cant_order_by_relevance_through_relations() -> laravel::Result<()> {
+async fn orders_by_relevance_of_the_own_columns_through_relations() -> laravel::Result<()> {
     run(async |_| {
         let video = create!(Video { title: "foo" }).await?;
-        create!(video.posts() { title: "bar" }).await?;
+        create!(video.posts() { title: "bar bar bar" }).await?;
+        create!(Video { title: "bar" }).await?;
 
-        let error = Hit::search("bar")
-            .dont_end_with_wildcard()
+        let results = Hit::search("bar")
+            .add((Video::title, through(Video::posts, Post::title)))
+            .order_by_relevance()
+            .get()
+            .await?;
+
+        assert_eq!(labels(&results), ["Video2", "Video1"]);
+
+        let results = Hit::search("bar")
             .add(through(Video::posts, Post::title))
             .order_by_relevance()
             .get()
-            .await
-            .expect_err("ordering by relevance through a relation fails");
+            .await?;
 
-        assert!(error.is::<OrderByRelevanceError>(), "{error}");
-        assert_eq!(
-            error.to_string(),
-            "You can't order by relevance if you're searching through nested relations."
-        );
+        assert_eq!(labels(&results), ["Video1"]);
 
         Ok(())
     })

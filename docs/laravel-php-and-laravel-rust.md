@@ -51,6 +51,7 @@ Both implementations search several models with one union query, sort and pagina
 | [Both wildcards off](/searching#wildcards) | `column LIKE 'term'` | `lower(column) = lower(term)` |
 | [Ties in the order](/searching#ordering-by-a-column) | Left to the database | Broken by the order of adding, then by key |
 | [Order columns on PostgreSQL](/searching#ordering-by-a-column) | Compared as text | Compared as text |
+| [Relevance through relationships](/searching#ordering-by-relevance) | `OrderByRelevanceException` | Counts the model's own columns only |
 | [Relevance of full-text models](/searching#ordering-by-relevance) | Term occurrences, as for every other model | The database's own score on MySQL and PostgreSQL |
 | [Full-text search on PostgreSQL](/columns-and-relationships#database-differences) | A prefix match of each word with `to_tsquery` | Whole, stemmed words with `plainto_tsquery`, `websearch_to_tsquery`, or `phraseto_tsquery` |
 | [Full-text search on SQLite](/columns-and-relationships#database-differences) | `LIKE` matches that leave out rows with a `NULL` column | `LIKE` matches that keep rows with a `NULL` column |

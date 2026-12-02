@@ -48,7 +48,7 @@ mod sql;
 mod terms;
 
 pub use self::columns::{IntoColumns, SearchColumn, through};
-pub use self::error::{MissingModelError, NoModelsError, OrderByRelevanceError};
+pub use self::error::{MissingModelError, NoModelsError};
 pub use self::result::{FromModel, Key, SearchResult};
 pub use self::search::{ModelOrder, PaginatedSearch, Search, SimplePaginatedSearch};
 pub use self::terms::parse_terms;

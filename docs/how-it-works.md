@@ -27,15 +27,13 @@ A Laravel PHP search throws an exception. A Laravel Rust search returns a `larav
 
 | Situation | Laravel PHP | Laravel Rust |
 | --- | --- | --- |
-| [Ordering by relevance](/searching#ordering-by-relevance) while searching through a relationship | `OrderByRelevanceException` | `OrderByRelevanceError` |
+| [Ordering by relevance](/searching#ordering-by-relevance) while searching through a relationship | `OrderByRelevanceException` | No error, and only the model's own columns count |
 | Running a search without adding a model | An `Error` from the empty union, `Call to a member function toBase() on null` | `NoModelsError` |
 | A found model was deleted before the search loaded it | No error, and the results hold `null` in its place | `MissingModelError`, with the model's name and key |
 
-Both relevance errors read *You can't order by relevance if you're searching through nested relations.* To fall back to the regular order, catch the exception or check the error:
+The Laravel PHP exception reads *You can't order by relevance if you're searching through nested relations.* To fall back to the regular order, catch it:
 
-::: code-group
-
-```php [Laravel PHP]
+```php
 use ProtoneMedia\LaravelCrossEloquentSearch\OrderByRelevanceException;
 
 try {
@@ -46,19 +44,6 @@ try {
     $results = Search::add(Post::class, ['comments.body'])->search('solution');
 }
 ```
-
-```rust [Laravel Rust]
-use cross_model_search::{OrderByRelevanceError, through};
-
-let search = Hit::search("solution").add(through(Post::comments, Comment::body));
-
-let hits = match search.clone().order_by_relevance().get().await {
-    Err(error) if error.is::<OrderByRelevanceError>() => search.get().await?,
-    result => result?,
-};
-```
-
-:::
 
 An uncaught exception or a returned error responds with a `500` status code.
 

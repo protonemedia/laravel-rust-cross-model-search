@@ -404,7 +404,17 @@ Hit::search("Apple iPad")
 
 :::
 
-Ordering by relevance is *not* supported when you search through (nested) relationships. Such a search fails, as described in [Errors](/how-it-works#errors).
+Laravel PHP doesn't support ordering by relevance when you search through (nested) relationships. Such a search throws an exception, as described in [Errors](/how-it-works#errors). Laravel Rust counts the terms in each model's own columns only, so a model that matches only through a relationship ranks as if the terms appear zero times:
+
+```rust [Laravel Rust]
+use cross_model_search::through;
+
+Hit::search("solution")
+    .add((Post::title, through(Post::comments, Comment::body)))
+    .order_by_relevance()
+    .get()
+    .await?;
+```
 
 Laravel PHP counts term occurrences for every model, including models you add with `addFullText`. Laravel Rust orders a model added with [`add_full_text`](/columns-and-relationships#full-text-search) by the database's own score on MySQL and PostgreSQL. That score uses another scale than the occurrence count, so a Laravel Rust search that orders `add` and `add_full_text` models by relevance together may mix them unevenly.
 
