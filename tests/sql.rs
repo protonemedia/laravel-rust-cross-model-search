@@ -94,7 +94,7 @@ async fn wildcards_escape_the_terms_and_bind_them() {
     let search = |terms: &str| {
         Hit::search(terms)
             .add(Post::title)
-            .begin_with_wildcard(true)
+            .begin_with_wildcard()
             .when(true, |search| search)
     };
 
@@ -108,7 +108,7 @@ async fn whole_terms_and_exact_matches_ignoring_case_compare_lowercase_values() 
     let whole = |terms: &str| {
         Hit::search(terms)
             .add(Post::title)
-            .end_with_wildcard(false)
+            .dont_end_with_wildcard()
             .when(true, |search| search)
     };
     let exact = |terms: &str| {
@@ -129,7 +129,7 @@ async fn whole_terms_and_exact_matches_ignoring_case_compare_lowercase_values() 
     assert!(sql.contains("where `posts`.`title` = ?"), "{sql}");
     assert_eq!(bindings, [text("Foo")]);
 
-    let (sql, bindings) = compiled("mysql", |terms: &str| exact(terms).ignore_case(true), "Foo")
+    let (sql, bindings) = compiled("mysql", |terms: &str| exact(terms).ignore_case(), "Foo")
         .await
         .unwrap();
     assert!(sql.contains("where lower(`posts`.`title`) = ?"), "{sql}");

@@ -14,7 +14,7 @@ use laravel::model::{Column, Model, ModelList};
 use laravel::pagination::{Paginator, SimplePaginator};
 
 use crate::columns::{ColumnKind, IntoColumns, Pattern, TextColumn};
-use crate::error::{MissingModelError, NoModelsError, OrderByRelevanceError};
+use crate::error::{MissingModelError, NoModelsError};
 use crate::result::{FromModel, Key, SearchResult};
 use crate::sql::{self, Dialect};
 use crate::terms::{Matching, Terms, sqlite_full_text_terms};
@@ -261,10 +261,10 @@ impl<H: SearchResult> Search<H> {
 
     /// Order the results by how often the terms appear in each model's columns, most often first.
     ///
-    /// A full-text search on PostgreSQL or MySQL orders by the database's relevance score
-    /// instead. A search without terms orders by the order column, lowest first. The search fails
-    /// with [`OrderByRelevanceError`] when a model's columns include a [`through`](crate::through)
-    /// relation.
+    /// Only a model's own columns count, so a model that matches only through a
+    /// [`through`](crate::through) relation counts no occurrences. A full-text search on
+    /// PostgreSQL or MySQL orders by the database's relevance score instead. A search without terms
+    /// orders by the order column, lowest first.
     pub fn order_by_relevance(mut self) -> Self {
         self.options.direction = Direction::Relevance;
         self
@@ -285,25 +285,26 @@ impl<H: SearchResult> Search<H> {
         self
     }
 
-    /// Whether an [`exact_match`](Self::exact_match) ignores case. Other matches already ignore
-    /// case as the database's `like` does: always on PostgreSQL, and with the default collations on
+    /// Make an [`exact_match`](Self::exact_match) ignore case. Other matches already ignore case
+    /// as the database's `like` does: always on PostgreSQL, and with the default collations on
     /// MySQL and SQLite.
-    pub fn ignore_case(mut self, ignore: bool) -> Self {
-        self.options.ignore_case = ignore;
+    pub fn ignore_case(mut self) -> Self {
+        self.options.ignore_case = true;
         self
     }
 
-    /// Whether a term matches anywhere in a value, rather than at its start. Off by default.
-    pub fn begin_with_wildcard(mut self, wildcard: bool) -> Self {
-        self.options.begin_with_wildcard = wildcard;
+    /// Put a wildcard before each term, so it matches anywhere in a value rather than only at its
+    /// start.
+    pub fn begin_with_wildcard(mut self) -> Self {
+        self.options.begin_with_wildcard = true;
         self
     }
 
-    /// Whether a term matches the start of a value, rather than all of it. On by default.
-    ///
-    /// With both wildcards off, a term matches a value that is the whole term, ignoring case.
-    pub fn end_with_wildcard(mut self, wildcard: bool) -> Self {
-        self.options.end_with_wildcard = wildcard;
+    /// Leave out the wildcard after each term, so it no longer matches just the start of a value.
+    /// With [`begin_with_wildcard`](Self::begin_with_wildcard), a term then matches the end of a
+    /// value. Without it, a term matches a value that is the whole term, ignoring case.
+    pub fn dont_end_with_wildcard(mut self) -> Self {
+        self.options.end_with_wildcard = false;
         self
     }
 
@@ -359,9 +360,8 @@ impl<H: SearchResult> Search<H> {
     ///
     /// # Errors
     ///
-    /// Returns [`NoModelsError`] when the search has no models, [`OrderByRelevanceError`] when it
-    /// orders by relevance through a relation, [`MissingModelError`] when a model disappears
-    /// between the search and loading it, and an error when a query fails.
+    /// Returns [`NoModelsError`] when the search has no models, [`MissingModelError`] when a model
+    /// disappears between the search and loading it, and an error when a query fails.
     pub async fn get(&self) -> laravel::Result<Vec<H>> {
         let rows: Vec<Row<H>> = self.compiled()?.get().await?;
         self.hydrate(rows).await
@@ -883,15 +883,9 @@ impl<M: Model, H: FromModel<M>> ModelEntry<M, H> {
         }
     }
 
-    /// How often the terms appear in the model's columns, or the database's full-text relevance.
+    /// How often the terms appear in the model's own columns, or the database's full-text
+    /// relevance. Relations don't count, as a related model may match many times over.
     fn relevance(&self, plan: &Plan<'_>) -> laravel::Result<Expr> {
-        if self
-            .columns
-            .iter()
-            .any(|column| matches!(column, ColumnKind::Through { .. }))
-        {
-            return Err(OrderByRelevanceError.into());
-        }
         let own = own_columns(&self.columns);
         match &self.full_text {
             Some(configure) if !plan.dialect.is_sqlite() && !own.is_empty() => {

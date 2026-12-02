@@ -3,7 +3,7 @@
 
 mod support;
 
-use cross_model_search::{OrderByRelevanceError, Search, parse_terms, through};
+use cross_model_search::{Search, parse_terms, through};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -154,15 +154,15 @@ async fn can_ignore_the_case_of_an_exact_match() -> laravel::Result<()> {
 
         assert_eq!(labels(&search("FOO").get().await?), Vec::<String>::new());
         assert_eq!(
-            labels(&search("FOO").ignore_case(true).get().await?),
+            labels(&search("FOO").ignore_case().get().await?),
             ["Post1", "Video1"]
         );
 
         let prefixes = Hit::search("FOO")
             .add(Post::title)
             .add(Video::title)
-            .begin_with_wildcard(true)
-            .ignore_case(true)
+            .begin_with_wildcard()
+            .ignore_case()
             .get()
             .await?;
         assert_eq!(labels(&prefixes), ["Post1", "Video1", "Video2"]);
@@ -307,14 +307,14 @@ async fn matches_the_start_of_a_value_unless_the_end_wildcard_is_off() -> larave
         let search = |terms: &str| Hit::search(terms).add(Video::title);
 
         assert_eq!(search("fo").get().await?.len(), 1);
-        assert_eq!(search("fo").end_with_wildcard(false).get().await?.len(), 0);
-        assert_eq!(search("FOO").end_with_wildcard(false).get().await?.len(), 1);
+        assert_eq!(search("fo").dont_end_with_wildcard().get().await?.len(), 0);
+        assert_eq!(search("FOO").dont_end_with_wildcard().get().await?.len(), 1);
         assert_eq!(search("oo").get().await?.len(), 0);
-        assert_eq!(search("oo").begin_with_wildcard(true).get().await?.len(), 1);
+        assert_eq!(search("oo").begin_with_wildcard().get().await?.len(), 1);
         assert_eq!(
             search("o")
-                .begin_with_wildcard(true)
-                .end_with_wildcard(false)
+                .begin_with_wildcard()
+                .dont_end_with_wildcard()
                 .get()
                 .await?
                 .len(),
@@ -690,11 +690,7 @@ async fn searches_through_nested_relations() -> laravel::Result<()> {
         create!(post_ba.comments() { body: "comment3" }).await?;
         create!(post_bb.comments() { body: "comment4" }).await?;
 
-        let whole_terms = |terms: &str| {
-            Hit::search(terms)
-                .begin_with_wildcard(false)
-                .end_with_wildcard(false)
-        };
+        let whole_terms = |terms: &str| Hit::search(terms).dont_end_with_wildcard();
 
         let results = whole_terms("comment4")
             .add(through(
@@ -864,7 +860,7 @@ async fn orders_by_relevance_within_each_model() -> laravel::Result<()> {
         let results = Hit::search("Apple iPad")
             .add((Video::title, Video::subtitle))
             .add(Post::title)
-            .begin_with_wildcard(true)
+            .begin_with_wildcard()
             .order_by_relevance()
             .order_by_model::<(Video, Post)>()
             .get()
@@ -877,27 +873,29 @@ async fn orders_by_relevance_within_each_model() -> laravel::Result<()> {
     .await
 }
 
-/// `it_cant_order_by_relevance_when_searching_through_nested_relationships`
+/// Laravel PHP throws in `it_cant_order_by_relevance_when_searching_through_nested_relationships`.
 #[tokio::test]
-async fn cant_order_by_relevance_through_relations() -> laravel::Result<()> {
+async fn orders_by_relevance_of_the_own_columns_through_relations() -> laravel::Result<()> {
     run(async |_| {
         let video = create!(Video { title: "foo" }).await?;
-        create!(video.posts() { title: "bar" }).await?;
+        create!(video.posts() { title: "bar bar bar" }).await?;
+        create!(Video { title: "bar" }).await?;
 
-        let error = Hit::search("bar")
-            .begin_with_wildcard(false)
-            .end_with_wildcard(false)
+        let results = Hit::search("bar")
+            .add((Video::title, through(Video::posts, Post::title)))
+            .order_by_relevance()
+            .get()
+            .await?;
+
+        assert_eq!(labels(&results), ["Video2", "Video1"]);
+
+        let results = Hit::search("bar")
             .add(through(Video::posts, Post::title))
             .order_by_relevance()
             .get()
-            .await
-            .expect_err("ordering by relevance through a relation fails");
+            .await?;
 
-        assert!(error.is::<OrderByRelevanceError>(), "{error}");
-        assert_eq!(
-            error.to_string(),
-            "You can't order by relevance if you're searching through nested relations."
-        );
+        assert_eq!(labels(&results), ["Video1"]);
 
         Ok(())
     })
@@ -912,7 +910,7 @@ async fn orders_by_how_often_the_terms_appear() -> laravel::Result<()> {
 
         let results = Hit::search("Apple iPad")
             .add((Video::title, Video::subtitle))
-            .begin_with_wildcard(true)
+            .begin_with_wildcard()
             .order_by_relevance()
             .get()
             .await?;
@@ -922,7 +920,7 @@ async fn orders_by_how_often_the_terms_appear() -> laravel::Result<()> {
         let results = Hit::search("iphone mini")
             .add((Video::title, Video::subtitle))
             .add(Post::title)
-            .begin_with_wildcard(true)
+            .begin_with_wildcard()
             .order_by_relevance()
             .get()
             .await?;
@@ -1134,7 +1132,7 @@ async fn full_text_searches_beside_like_searches() -> laravel::Result<()> {
 
         let mut results = labels(
             &Hit::search("framework -css")
-                .begin_with_wildcard(true)
+                .begin_with_wildcard()
                 .add(Post::title)
                 .add_full_text_with((Blog::title, Blog::subtitle, Blog::body), |search| {
                     search.boolean()
@@ -1188,7 +1186,7 @@ async fn full_text_searches_through_relations() -> laravel::Result<()> {
         .await?;
 
         let results = Hit::search("framework -css")
-            .begin_with_wildcard(true)
+            .begin_with_wildcard()
             .add_full_text((
                 through(Video::blogs, (Blog::title, Blog::subtitle, Blog::body)),
                 through(Video::pages, (Page::title, Page::subtitle, Page::body)),

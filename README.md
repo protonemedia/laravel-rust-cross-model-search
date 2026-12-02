@@ -23,9 +23,10 @@ The package requires Rust 1.99 or higher and Laravel Rust 0.1, with MySQL 8.0+, 
 
 ## Usage
 
-Declare an enum with a variant for each model you search through, and derive `SearchResult` on it:
+Declare an enum with a variant for each model you search through, and derive `SearchResult` on it. It sits next to your models, such as in `src/models/hit.rs`:
 
 ```rust
+// src/models/hit.rs
 use cross_model_search::SearchResult;
 use serde::Serialize;
 

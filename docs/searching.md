@@ -200,7 +200,7 @@ Search::add(Post::class, 'title')
 Hit::search("os")
     .add(Post::title)
     .add(Video::title)
-    .begin_with_wildcard(true)
+    .begin_with_wildcard()
     .get()
     .await?;
 ```
@@ -209,7 +209,7 @@ Hit::search("os")
 
 *Note: in version 1 of the Laravel PHP package, this method was called `startWithWildcard`.*
 
-To stop adding a wildcard to the end of each keyword, call the `endWithWildcard` method with `false`. This example matches titles that end with *os*, such as *macOS*:
+To stop adding a wildcard to the end of each keyword, call the `endWithWildcard` method with `false` in Laravel PHP, or the `dont_end_with_wildcard` method in Laravel Rust. This example matches titles that end with *os*, such as *macOS*:
 
 ::: code-group
 
@@ -225,15 +225,13 @@ Search::add(Post::class, 'title')
 Hit::search("os")
     .add(Post::title)
     .add(Video::title)
-    .begin_with_wildcard(true)
-    .end_with_wildcard(false)
+    .begin_with_wildcard()
+    .dont_end_with_wildcard()
     .get()
     .await?;
 ```
 
 :::
-
-The Laravel PHP methods take `true` by default, and the Laravel Rust methods take the `bool` you pass.
 
 The two implementations treat a few terms differently:
 
@@ -286,7 +284,7 @@ Search::add(Post::class, 'title')
 Hit::search("laravel")
     .add(Post::title)
     .exact_match()
-    .ignore_case(true)
+    .ignore_case()
     .get()
     .await?;
 ```
@@ -398,7 +396,7 @@ Search::add(Post::class, 'title')
 ```rust [Laravel Rust]
 Hit::search("Apple iPad")
     .add(Post::title)
-    .begin_with_wildcard(true)
+    .begin_with_wildcard()
     .order_by_relevance()
     .get()
     .await?;
@@ -406,7 +404,17 @@ Hit::search("Apple iPad")
 
 :::
 
-Ordering by relevance is *not* supported when you search through (nested) relationships. Such a search fails, as described in [Errors](/how-it-works#errors).
+Laravel PHP doesn't support ordering by relevance when you search through (nested) relationships. Such a search throws an exception, as described in [Errors](/how-it-works#errors). Laravel Rust counts the terms in each model's own columns only, so a model that matches only through a relationship ranks as if the terms appear zero times:
+
+```rust [Laravel Rust]
+use cross_model_search::through;
+
+Hit::search("solution")
+    .add((Post::title, through(Post::comments, Comment::body)))
+    .order_by_relevance()
+    .get()
+    .await?;
+```
 
 Laravel PHP counts term occurrences for every model, including models you add with `addFullText`. Laravel Rust orders a model added with [`add_full_text`](/columns-and-relationships#full-text-search) by the database's own score on MySQL and PostgreSQL. That score uses another scale than the occurrence count, so a Laravel Rust search that orders `add` and `add_full_text` models by relevance together may mix them unevenly.
 

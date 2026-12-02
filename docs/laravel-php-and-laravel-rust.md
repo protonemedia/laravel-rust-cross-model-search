@@ -33,7 +33,7 @@ Both implementations search several models with one union query, sort and pagina
 | [Order column](/searching#ordering-by-a-column) | Third argument of `add`, or `orderBy('published_at')` after `add` | `order_by(Post::published_at)` |
 | [Order by model](/searching#ordering-by-model-type) | `orderByModel([Post::class, Video::class])` | `order_by_model::<(Post, Video)>()` |
 | [Full-text mode](/columns-and-relationships#full-text-search) | `addFullText(Video::class, 'title', ['mode' => 'boolean'])` | `add_full_text_with(Video::title, db::Search::boolean)` |
-| [Options](/searching#matching-terms) | `beginWithWildcard()`, `endWithWildcard(false)`, `ignoreCase()` | `begin_with_wildcard(true)`, `end_with_wildcard(false)`, `ignore_case(true)` |
+| [Options](/searching#matching-terms) | `beginWithWildcard()`, `endWithWildcard(false)`, `ignoreCase()` | `begin_with_wildcard()`, `dont_end_with_wildcard()`, `ignore_case()` |
 | [Optional values](/searching#conditional-clauses) | `when($value, fn ($search, $value) => ...)` | `when_some(value, \|search, value\| ...)` |
 | [Paginate](/searching#pagination) | `paginate($perPage = 15, $pageName = 'page', $page = null)` before `search` | `paginate(15).page_name("page").page(1)`, then `.await` |
 | [Search without a term](/results#getting-results-without-searching) | `add(Post::class)` and `search()` | `add(Post::title)` and `Hit::search("")` |
@@ -51,6 +51,7 @@ Both implementations search several models with one union query, sort and pagina
 | [Both wildcards off](/searching#wildcards) | `column LIKE 'term'` | `lower(column) = lower(term)` |
 | [Ties in the order](/searching#ordering-by-a-column) | Left to the database | Broken by the order of adding, then by key |
 | [Order columns on PostgreSQL](/searching#ordering-by-a-column) | Compared as text | Compared as text |
+| [Relevance through relationships](/searching#ordering-by-relevance) | `OrderByRelevanceException` | Counts the model's own columns only |
 | [Relevance of full-text models](/searching#ordering-by-relevance) | Term occurrences, as for every other model | The database's own score on MySQL and PostgreSQL |
 | [Full-text search on PostgreSQL](/columns-and-relationships#database-differences) | A prefix match of each word with `to_tsquery` | Whole, stemmed words with `plainto_tsquery`, `websearch_to_tsquery`, or `phraseto_tsquery` |
 | [Full-text search on SQLite](/columns-and-relationships#database-differences) | `LIKE` matches that leave out rows with a `NULL` column | `LIKE` matches that keep rows with a `NULL` column |
