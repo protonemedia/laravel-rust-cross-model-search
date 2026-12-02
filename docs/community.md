@@ -21,7 +21,7 @@ cargo test
 
 :::
 
-The Laravel PHP tests run against MySQL by default. Set the `DB_CONNECTION` environment variable to `sqlite` or `pgsql` to use another database. The Laravel Rust tests run against in-memory SQLite, and compare the SQL that a search compiles for MySQL and PostgreSQL.
+The Laravel PHP tests run against MySQL by default. Set the `DB_CONNECTION` environment variable to `sqlite` or `pgsql` to use another database. The Laravel Rust tests run against in-memory SQLite, and compare the SQL that a search compiles for MySQL and PostgreSQL. They also compile every Laravel Rust example in this documentation.
 
 ### Testing the Documentation {#testing-the-documentation}
 
@@ -42,15 +42,15 @@ The Laravel PHP checks write into the package they run in, so point them at a co
 
 ## Changelog {#changelog}
 
-Please see [CHANGELOG](https://github.com/protonemedia/laravel-cross-eloquent-search/blob/master/CHANGELOG.md) for more information about what has changed recently.
+Please see the CHANGELOG of [Laravel PHP](https://github.com/protonemedia/laravel-cross-eloquent-search/blob/master/CHANGELOG.md) and [Laravel Rust](https://github.com/protonemedia/laravel-rust-cross-model-search/blob/main/CHANGELOG.md) for more information about what has changed recently.
 
 ## Contributing {#contributing}
 
-Please see [CONTRIBUTING](https://github.com/protonemedia/laravel-cross-eloquent-search/blob/master/CONTRIBUTING.md) for details.
+Please see the CONTRIBUTING guide of [Laravel PHP](https://github.com/protonemedia/laravel-cross-eloquent-search/blob/master/CONTRIBUTING.md) and [Laravel Rust](https://github.com/protonemedia/laravel-rust-cross-model-search/blob/main/CONTRIBUTING.md) for details.
 
 ## Security {#security}
 
-To report a security-related issue, please email <pascal@protone.media> instead of using the issue tracker.
+To report a security-related issue, please email <pascal@protone.media> for Laravel PHP or <code@protone.media> for Laravel Rust instead of using the issue tracker.
 
 ## Credits {#credits}
 

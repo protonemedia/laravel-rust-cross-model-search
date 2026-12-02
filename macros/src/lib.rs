@@ -1,6 +1,8 @@
 //! The `SearchResult` derive of `laravel-cross-model-search`. Use it through the
 //! `cross_model_search` crate, which re-exports it.
 
+#![warn(missing_docs)]
+
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
@@ -63,6 +65,10 @@ fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
 
                 fn from_model(model: #model) -> Self {
                     Self::#ident(model)
+                }
+
+                fn query() -> #krate::__private::Builder<#model> {
+                    <#model>::query()
                 }
             }
         });

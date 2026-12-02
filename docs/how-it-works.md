@@ -98,7 +98,7 @@ Laravel's query log lists every query that ran: the union, and then one query pe
 In Laravel Rust, `#[derive(SearchResult)]` on your [result type](/installation#declaring-the-result-type) implements two traits and the `search` function:
 
 - `SearchResult`, which decodes the key of each variant's model from a row of the union
-- `FromModel<M>` for each model, which numbers its variant and wraps the model in it
+- `FromModel<M>` for each model, which numbers its variant, wraps the model in it, and starts the model's query
 
 You may implement the traits yourself, numbering the variants from 0 in the order of the enum, and start searches with `Search::new`:
 
@@ -106,7 +106,7 @@ You may implement the traits yourself, numbering the variants from 0 in the orde
 
 ```rust [Laravel Rust]
 use cross_model_search::{FromModel, Key, SearchResult};
-use laravel::db::AnyRow;
+use laravel::db::{AnyRow, Builder};
 
 pub enum Hit {
     Post(Post),
@@ -128,6 +128,10 @@ impl FromModel<Post> for Hit {
     fn from_model(model: Post) -> Self {
         Self::Post(model)
     }
+
+    fn query() -> Builder<Post> {
+        Post::query()
+    }
 }
 
 impl FromModel<Video> for Hit {
@@ -135,6 +139,10 @@ impl FromModel<Video> for Hit {
 
     fn from_model(model: Video) -> Self {
         Self::Video(model)
+    }
+
+    fn query() -> Builder<Video> {
+        Video::query()
     }
 }
 ```

@@ -5,14 +5,16 @@ edition = "2024"
 rust-version = "1.99"
 license = "MIT"
 description = "Search through several models at once and get one ordered, paginated list of mixed models, for Laravel Rust"
+authors = ["Pascal Baljet <pascal@protone.media>"]
 documentation = "https://protone.media/open-source-docs/laravel-cross-model-search/introduction"
 repository = "https://github.com/protonemedia/laravel-rust-cross-model-search"
 readme = "README.md"
 keywords = ["laravel", "search", "database", "pagination", "models"]
 categories = ["database", "web-programming"]
-include = ["/src", "/README.md", "/LICENSE.md", "/CHANGELOG.md"]
+include = ["/src", "/build.rs", "/README.md", "/LICENSE.md", "/CHANGELOG.md"]
 
 [package.metadata.docs.rs]
+all-features = true
 # Laravel Rust's database layer needs a driver to compile; an application enables its own.
 features = ["laravel/database-sqlite"]
 
@@ -21,6 +23,21 @@ name = "cross_model_search"
 
 [workspace]
 members = [".", "macros"]
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+return_self_not_must_use = "warn"
+redundant_clone = "warn"
+manual_let_else = "warn"
+cloned_instead_of_copied = "warn"
+flat_map_option = "warn"
+needless_pass_by_ref_mut = "warn"
+
+[lints]
+workspace = true
 
 [dependencies]
 laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"] }

@@ -38,6 +38,8 @@
 //!
 //! The documentation in `docs/` covers each feature in Laravel PHP and Laravel Rust.
 
+#![warn(missing_docs)]
+
 mod columns;
 mod error;
 mod result;
@@ -75,7 +77,7 @@ pub use cross_model_search_macros::SearchResult;
 #[doc(hidden)]
 pub mod __private {
     pub use laravel::Result;
-    pub use laravel::db::AnyRow;
+    pub use laravel::db::{AnyRow, Builder};
 
     use crate::Key;
 

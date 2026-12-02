@@ -2,7 +2,12 @@
 
 All notable changes to `laravel-cross-model-search` will be documented in this file.
 
-## 0.1.0-beta.1 - Unreleased
+## Unreleased
+
+- Add a required `query` method to `FromModel`, which starts the query that `add` searches through. The derive generates it from each model's `query` method. Add it to each `FromModel` implementation you wrote by hand.
+- Mark `OrderByRelevanceError`, `NoModelsError` and `MissingModelError` as `#[non_exhaustive]`, so a new field is no longer a breaking change. Check for them with `error.is::<NoModelsError>()` instead of constructing them.
+
+## 0.1.0-beta.1 - 2026-12-01
 
 The first beta of Cross Model Search for Laravel Rust. Releases before 1.0 may include breaking changes to its API.
 

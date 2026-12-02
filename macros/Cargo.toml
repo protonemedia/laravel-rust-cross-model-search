@@ -5,6 +5,9 @@ edition = "2024"
 rust-version = "1.99"
 license = "MIT"
 description = "The `SearchResult` derive of laravel-cross-model-search. Use it through that crate."
+authors = ["Pascal Baljet <pascal@protone.media>"]
+keywords = ["laravel", "search", "derive"]
+categories = ["database"]
 documentation = "https://docs.rs/laravel-cross-model-search"
 repository = "https://github.com/protonemedia/laravel-rust-cross-model-search"
 include = ["/src", "/LICENSE.md"]
@@ -16,3 +19,6 @@ proc-macro = true
 proc-macro2 = "1"
 quote = "1"
 syn = { version = "2", features = ["full"] }
+
+[lints]
+workspace = true

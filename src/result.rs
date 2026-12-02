@@ -3,7 +3,7 @@
 use std::any::Any;
 use std::fmt;
 
-use laravel::db::AnyRow;
+use laravel::db::{AnyRow, Builder};
 use laravel::model::Model;
 
 /// A type that holds one search result, which is a model of one of several types.
@@ -33,11 +33,12 @@ use laravel::model::Model;
 /// `includeModelType` does, and `#[serde(rename = "..")]` on a variant changes its type.
 ///
 /// The derive implements this trait and [`FromModel`] for each variant. To implement them by
-/// hand, number the variants from 0 and decode each variant's key with [`Key::decode`]:
+/// hand, number the variants from 0, decode each variant's key with [`Key::decode`], and start
+/// each model's query with its `query` method:
 ///
 /// ```
 /// use cross_model_search::{Key, SearchResult, FromModel};
-/// use laravel::db::AnyRow;
+/// use laravel::db::{AnyRow, Builder};
 /// # use laravel::model::{HasMany, model};
 /// # #[model] pub struct Post { pub id: i64, pub video_id: Option<i64>, pub title: String, #[has_many] pub comments: HasMany<Comment> }
 /// # #[model] pub struct Comment { pub id: i64, pub post_id: i64, pub body: String }
@@ -47,6 +48,7 @@ use laravel::model::Model;
 /// # impl FromModel<Video> for Hit {
 /// #     const VARIANT: usize = 1;
 /// #     fn from_model(model: Video) -> Self { Self::Video(model) }
+/// #     fn query() -> Builder<Video> { Video::query() }
 /// # }
 ///
 /// impl SearchResult for Hit {
@@ -63,6 +65,10 @@ use laravel::model::Model;
 ///
 ///     fn from_model(model: Post) -> Self {
 ///         Self::Post(model)
+///     }
+///
+///     fn query() -> Builder<Post> {
+///         Post::query()
 ///     }
 /// }
 /// ```
@@ -82,6 +88,10 @@ pub trait FromModel<M: Model>: SearchResult {
 
     /// Wrap a model in its variant.
     fn from_model(model: M) -> Self;
+
+    /// Start a query of every model `M`, such as `Post::query()`, which [`add`](crate::Search::add)
+    /// searches through.
+    fn query() -> Builder<M>;
 }
 
 /// The key of a model of one of a [`SearchResult`] type's variants, read from a search's combined
