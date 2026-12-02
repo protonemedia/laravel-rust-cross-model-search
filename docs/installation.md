@@ -40,11 +40,12 @@ Laravel discovers the package's service provider, which registers the `Search` f
 
 ## Declaring the Result Type {#declaring-the-result-type}
 
-A Laravel PHP search returns an Eloquent collection, which may hold any model. A Laravel Rust search returns a list of one type, so you declare that type once: an enum with a variant for each model you search through. Derive `SearchResult` on it:
+A Laravel PHP search returns an Eloquent collection, which may hold any model. A Laravel Rust search returns a list of one type, so you declare that type once: an enum with a variant for each model you search through. Derive `SearchResult` on it, and place it next to your models, such as in `src/models/hit.rs`:
 
 ::: code-group
 
 ```rust [Laravel Rust]
+// src/models/hit.rs
 use cross_model_search::SearchResult;
 use serde::Serialize;
 
@@ -62,6 +63,8 @@ pub enum Hit {
 ```
 
 :::
+
+Re-export it from `src/models/mod.rs` with `pub use hit::Hit;`, so your handlers import it from `crate::models`, as they do your models.
 
 Each variant holds one model, and each model has one variant. The derive gives the enum a `search` function, so `Hit::search("howto")` starts a search that returns `Hit` values. A search that adds a model the enum doesn't hold fails to compile.
 
