@@ -2,7 +2,7 @@
 
 All notable changes to `laravel-cross-model-search` will be documented in this file.
 
-## Unreleased
+## 0.1.0-beta.3 - 2026-12-02
 
 - Remove the `bool` argument from `begin_with_wildcard` and `ignore_case`. Call `begin_with_wildcard()` instead of `begin_with_wildcard(true)`, and `ignore_case()` instead of `ignore_case(true)`.
 - Replace `end_with_wildcard(false)` with `dont_end_with_wildcard()`.
