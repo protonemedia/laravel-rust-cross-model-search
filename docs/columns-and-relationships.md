@@ -29,6 +29,41 @@ Hit::search("compile")
 
 The search uses the query you pass to find the matching models, and again to load them. A Laravel Rust search runs on the connection of the first model's `#[model(connection)]` attribute, or on the default connection.
 
+### Soft-Deleted Models {#soft-deleted-models}
+
+Laravel PHP leaves soft-deleted models out of a search, because the `SoftDeletes` trait adds a global scope to every query of the model. Laravel Rust has no global scopes, so a search also finds the models you soft deleted. To leave them out, filter the query on its `deleted_at` column:
+
+::: code-group
+
+```php [Laravel PHP]
+Search::add(Post::class, 'title')
+    ->search('compile');
+```
+
+```rust [Laravel Rust]
+Hit::search("compile")
+    .add_query(Post::query().filter(Post::deleted_at.is_null()), Post::title)
+    .get()
+    .await?;
+```
+
+:::
+
+The same goes for relationships: `through(Post::comments, Comment::body)` also matches the bodies of soft-deleted comments. Give the relationship a `filter`, and search through it as before:
+
+<!-- rust-check: compile-only -->
+```rust
+# use laravel::model::{HasMany, model};
+# use crate::models::Comment;
+#[model]
+pub struct Post {
+#     pub id: i64,
+    // ...
+    #[has_many(filter = Comment::deleted_at.is_null())]
+    pub comments: HasMany<Comment>,
+}
+```
+
 ## Multiple Columns per Model {#multiple-columns-per-model}
 
 To search through several columns of a model, pass an array of columns in Laravel PHP, or a tuple of columns in Laravel Rust:
@@ -229,3 +264,5 @@ Hit::search("guitar")
 :::
 
 The search loads each model type with one query, which runs that model's eager loads. In Laravel Rust, the query may also count a relationship without loading it, such as `Video::query().with_count(Video::likes)`.
+
+Laravel Rust never loads a relationship lazily. Reading one that the model's query didn't load, such as `post.comments` after `add(Post::title)`, panics with the `with` call to add. A result that you serialize, such as in Inertia props, leaves out the relationships it didn't load.

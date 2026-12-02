@@ -49,6 +49,7 @@ Both implementations search several models with one union query, sort and pagina
 | [`%` and `_` in a term](/searching#wildcards) | Wildcards | Match only themselves |
 | [Case in `LIKE` matches](/searching#wildcards) | Ignored on MySQL and SQLite with their default collations, and compared on PostgreSQL unless you call `ignoreCase` | Ignored on every database |
 | [Both wildcards off](/searching#wildcards) | `column LIKE 'term'` | `lower(column) = lower(term)` |
+| [Soft-deleted models](/columns-and-relationships#soft-deleted-models) | Left out by the `SoftDeletes` scope | Found, unless the query or relationship filters on `deleted_at` |
 | [Ties in the order](/searching#ordering-by-a-column) | Left to the database | Broken by the order of adding, then by key |
 | [Order columns on PostgreSQL](/searching#ordering-by-a-column) | Compared as text | Compared as text |
 | [Relevance through relationships](/searching#ordering-by-relevance) | `OrderByRelevanceException` | Counts the model's own columns only |

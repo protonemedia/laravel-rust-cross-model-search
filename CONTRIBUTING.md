@@ -51,7 +51,7 @@ pnpm install --frozen-lockfile && pnpm docs:build
 
 The docs have checks of their own, which run each example in Laravel PHP and Laravel Rust and compare the results. The [Community](https://protone.media/open-source-docs/laravel-cross-model-search/community#testing-the-documentation) page describes them.
 
-- **Add tests!** - Your patch won't be accepted if it doesn't have tests.
+- **Add tests!** - Your patch won't be accepted if it doesn't have tests. Check that a new test can fail: break the behavior it covers, run `cargo test --no-fail-fast`, and see it go red before you revert.
 
 - **Document every public item** - The `missing_docs` lint requires a doc comment on every public item, and every public type implements `Debug`.
 

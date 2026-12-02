@@ -40,6 +40,7 @@ CREATE TABLE posts (
     body TEXT NOT NULL DEFAULT '',
     framework VARCHAR NULL,
     published_at DATETIME NULL,
+    deleted_at DATETIME NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL
 );
@@ -48,6 +49,7 @@ CREATE TABLE comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     post_id INTEGER NOT NULL,
     body TEXT NOT NULL,
+    deleted_at DATETIME NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL
 );
