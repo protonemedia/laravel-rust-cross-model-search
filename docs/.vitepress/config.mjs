@@ -13,7 +13,10 @@ import { docsSections } from './sections.mjs'
 // not from the theme's default /<productSlug>/docs/ path on inertiaui.com.
 const PRODUCTION = process.env.NODE_ENV === 'production'
 const SITE_PATH = '/open-source-docs/laravel-cross-model-search/'
-const sharedConfig = createInertiaUiDocsConfig({ productSlug: 'laravel-cross-model-search' })
+const sharedConfig = createInertiaUiDocsConfig({
+    productSlug: 'laravel-cross-model-search',
+    githubLink: 'https://github.com/protonemedia/laravel-rust-cross-model-search',
+})
 const DOCS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE_NAME = 'Cross Model Search Documentation'
 const SITE_TITLE_SUFFIX = 'Cross Model Search'
@@ -90,15 +93,14 @@ export default defineConfig({
 
         nav: [
             {
-                text: 'Products',
+                text: 'Other packages',
                 items: [
-                    { text: 'Inertia Table', link: 'https://inertiaui.com/inertia-table/docs/introduction' },
-                    { text: 'Inertia Forms', link: 'https://inertiaui.com/inertia-forms/docs/introduction' },
-                    { text: 'Inertia Modal', link: 'https://inertiaui.com/inertia-modal/docs/introduction' },
-                    { text: 'Inertia Notifications', link: 'https://inertiaui.com/inertia-notifications/docs/introduction' },
+                    { text: 'FFmpeg', link: 'https://github.com/protonemedia/laravel-rust-ffmpeg' },
+                    { text: 'Cross Model Search', link: 'https://github.com/protonemedia/laravel-rust-cross-model-search' },
+                    { text: 'XSS Protection', link: 'https://github.com/protonemedia/laravel-rust-xss-protection' },
                 ],
             },
-            { text: 'Inertia UI portal', link: 'https://inertiaui.com/login' },
+            { text: 'Inertia UI', link: 'https://inertiaui.com' },
         ],
 
         sidebar: docsSections.map(({ name, items }) => ({ text: name, items })),
