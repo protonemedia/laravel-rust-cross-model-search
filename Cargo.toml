@@ -1,6 +1,6 @@
 [package]
 name = "laravel-cross-model-search"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -41,7 +41,7 @@ workspace = true
 
 [dependencies]
 laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"] }
-cross-model-search-macros = { package = "laravel-cross-model-search-macros", version = "=0.1.0-beta.1", path = "macros" }
+cross-model-search-macros = { package = "laravel-cross-model-search-macros", version = "=0.1.0-beta.2", path = "macros" }
 thiserror = "2"
 
 [dev-dependencies]
