@@ -70,6 +70,15 @@ Each variant holds one model, and each model has one variant. The derive gives t
 
 `Serialize` and `#[serde(tag = "type")]` are optional. They add the model type to the JSON of each result, as described in [Model Identifier](/results#model-identifier).
 
+## Agent Skill {#agent-skill}
+
+The repository includes a skill for coding agents that covers the Laravel Rust API and its differences from Laravel PHP. Laravel Rust applications keep their skills in `.agents/skills`, so download it there from your application's root:
+
+```bash
+mkdir -p .agents/skills && curl -sL https://github.com/protonemedia/laravel-rust-cross-model-search/archive/refs/heads/main.tar.gz \
+    | tar -xz -C .agents/skills --strip-components=2 laravel-rust-cross-model-search-main/skills/laravel-cross-model-search
+```
+
 ## The Example Models {#models-in-the-examples}
 
 The examples in this documentation search the same models in Laravel PHP and Laravel Rust:
