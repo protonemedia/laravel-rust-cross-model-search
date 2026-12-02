@@ -264,3 +264,5 @@ Hit::search("guitar")
 :::
 
 The search loads each model type with one query, which runs that model's eager loads. In Laravel Rust, the query may also count a relationship without loading it, such as `Video::query().with_count(Video::likes)`.
+
+Laravel Rust never loads a relationship lazily. Reading one that the model's query didn't load, such as `post.comments` after `add(Post::title)`, panics with the `with` call to add. A result that you serialize, such as in Inertia props, leaves out the relationships it didn't load.
