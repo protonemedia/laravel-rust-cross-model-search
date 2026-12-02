@@ -29,6 +29,41 @@ Hit::search("compile")
 
 The search uses the query you pass to find the matching models, and again to load them. A Laravel Rust search runs on the connection of the first model's `#[model(connection)]` attribute, or on the default connection.
 
+### Soft-Deleted Models {#soft-deleted-models}
+
+Laravel PHP leaves soft-deleted models out of a search, because the `SoftDeletes` trait adds a global scope to every query of the model. Laravel Rust has no global scopes, so a search also finds the models you soft deleted. To leave them out, filter the query on its `deleted_at` column:
+
+::: code-group
+
+```php [Laravel PHP]
+Search::add(Post::class, 'title')
+    ->search('compile');
+```
+
+```rust [Laravel Rust]
+Hit::search("compile")
+    .add_query(Post::query().filter(Post::deleted_at.is_null()), Post::title)
+    .get()
+    .await?;
+```
+
+:::
+
+The same goes for relationships: `through(Post::comments, Comment::body)` also matches the bodies of soft-deleted comments. Give the relationship a `filter`, and search through it as before:
+
+<!-- rust-check: compile-only -->
+```rust
+# use laravel::model::{HasMany, model};
+# use crate::models::Comment;
+#[model]
+pub struct Post {
+#     pub id: i64,
+    // ...
+    #[has_many(filter = Comment::deleted_at.is_null())]
+    pub comments: HasMany<Comment>,
+}
+```
+
 ## Multiple Columns per Model {#multiple-columns-per-model}
 
 To search through several columns of a model, pass an array of columns in Laravel PHP, or a tuple of columns in Laravel Rust:

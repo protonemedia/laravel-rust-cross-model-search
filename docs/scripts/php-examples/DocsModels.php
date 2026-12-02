@@ -8,6 +8,7 @@ namespace DocsExamples;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Model
 {
@@ -26,6 +27,8 @@ class User extends Model
 
 class Post extends Model
 {
+    use SoftDeletes;
+
     protected $casts = ['published_at' => 'datetime'];
 
     public function scopePublished(Builder $query): void
@@ -44,7 +47,10 @@ class Post extends Model
     }
 }
 
-class Comment extends Model {}
+class Comment extends Model
+{
+    use SoftDeletes;
+}
 
 class Video extends Model
 {

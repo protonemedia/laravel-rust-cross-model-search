@@ -40,6 +40,7 @@ pub struct Post {
     pub body: String,
     pub framework: Option<String>,
     pub published_at: Option<Timestamp>,
+    pub deleted_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     #[belongs_to]
@@ -60,6 +61,7 @@ pub struct Comment {
     pub id: i64,
     pub post_id: i64,
     pub body: String,
+    pub deleted_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

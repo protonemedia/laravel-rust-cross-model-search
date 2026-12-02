@@ -76,14 +76,14 @@ The examples in this documentation search the same models in Laravel PHP and Lar
 
 | Model | Columns | Relationships |
 | --- | --- | --- |
-| `Post` | `title`, `body`, `framework`, `published_at` | `comments`, `user` |
+| `Post` | `title`, `body`, `framework`, `published_at`, `deleted_at` | `comments`, `user` |
 | `Video` | `title`, `subtitle`, `description`, `framework`, `views`, `released_at` | `posts`, `likes` |
-| `Comment` | `body` | |
+| `Comment` | `body`, `deleted_at` | |
 | `User` | `biography` | |
 | `Blog` | `title`, `subtitle`, `body` | |
 | `Page` | `title` | `posts`, `sections` |
 
-`Post` also has a `published` scope. In Laravel PHP, it's the `scopePublished` method. In Laravel Rust, it's a function that returns a condition, named `is_published` because `#[model]` already uses each field's name for its column:
+`Post` and `Comment` use [soft deletes](/columns-and-relationships#soft-deleted-models), and `Post` has a `published` scope. In Laravel PHP, the scope is the `scopePublished` method. In Laravel Rust, it's a function that returns a condition, named `is_published` because `#[model]` already uses each field's name for its column:
 
 <!-- php-check: lint -->
 ::: code-group
