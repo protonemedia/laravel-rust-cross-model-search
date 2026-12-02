@@ -373,6 +373,8 @@ Laravel Rust's `order_by` orders the model that the column belongs to, so `Post:
 
 The search compares the order columns of all models with each other, so give them comparable types, such as each model's publication date. On PostgreSQL, the order columns are compared as text, because PostgreSQL combines the rows of a union only when each column has one type. Dates and times sort correctly as text, but numbers don't: `10` sorts before `9`.
 
+On SQLite, dates and times are text, and Laravel PHP and Laravel Rust write them differently: `2026-12-01 23:58:37` and `2026-12-01T23:58:36+00:00`. In a database that both have written to, such as during a move from one to the other, the results don't sort by time: on the same day, every row that Laravel Rust wrote sorts after every row that Laravel PHP wrote. Convert the rows that Laravel PHP wrote to one format, such as with `replace(updated_at, ' ', 'T') || '+00:00'` for UTC times.
+
 Laravel Rust breaks ties between equal values by the order in which you added the models, and then by their keys, so each page holds the same results every time. Laravel PHP leaves the order of ties to the database.
 
 ### Ordering by Relevance {#ordering-by-relevance}
