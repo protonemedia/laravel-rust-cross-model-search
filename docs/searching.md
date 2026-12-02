@@ -200,7 +200,7 @@ Search::add(Post::class, 'title')
 Hit::search("os")
     .add(Post::title)
     .add(Video::title)
-    .begin_with_wildcard(true)
+    .begin_with_wildcard()
     .get()
     .await?;
 ```
@@ -209,7 +209,7 @@ Hit::search("os")
 
 *Note: in version 1 of the Laravel PHP package, this method was called `startWithWildcard`.*
 
-To stop adding a wildcard to the end of each keyword, call the `endWithWildcard` method with `false`. This example matches titles that end with *os*, such as *macOS*:
+To stop adding a wildcard to the end of each keyword, call the `endWithWildcard` method with `false` in Laravel PHP, or the `dont_end_with_wildcard` method in Laravel Rust. This example matches titles that end with *os*, such as *macOS*:
 
 ::: code-group
 
@@ -225,15 +225,13 @@ Search::add(Post::class, 'title')
 Hit::search("os")
     .add(Post::title)
     .add(Video::title)
-    .begin_with_wildcard(true)
-    .end_with_wildcard(false)
+    .begin_with_wildcard()
+    .dont_end_with_wildcard()
     .get()
     .await?;
 ```
 
 :::
-
-The Laravel PHP methods take `true` by default, and the Laravel Rust methods take the `bool` you pass.
 
 The two implementations treat a few terms differently:
 
@@ -286,7 +284,7 @@ Search::add(Post::class, 'title')
 Hit::search("laravel")
     .add(Post::title)
     .exact_match()
-    .ignore_case(true)
+    .ignore_case()
     .get()
     .await?;
 ```
@@ -398,7 +396,7 @@ Search::add(Post::class, 'title')
 ```rust [Laravel Rust]
 Hit::search("Apple iPad")
     .add(Post::title)
-    .begin_with_wildcard(true)
+    .begin_with_wildcard()
     .order_by_relevance()
     .get()
     .await?;

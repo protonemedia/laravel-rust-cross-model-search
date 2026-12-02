@@ -285,25 +285,26 @@ impl<H: SearchResult> Search<H> {
         self
     }
 
-    /// Whether an [`exact_match`](Self::exact_match) ignores case. Other matches already ignore
-    /// case as the database's `like` does: always on PostgreSQL, and with the default collations on
+    /// Make an [`exact_match`](Self::exact_match) ignore case. Other matches already ignore case
+    /// as the database's `like` does: always on PostgreSQL, and with the default collations on
     /// MySQL and SQLite.
-    pub fn ignore_case(mut self, ignore: bool) -> Self {
-        self.options.ignore_case = ignore;
+    pub fn ignore_case(mut self) -> Self {
+        self.options.ignore_case = true;
         self
     }
 
-    /// Whether a term matches anywhere in a value, rather than at its start. Off by default.
-    pub fn begin_with_wildcard(mut self, wildcard: bool) -> Self {
-        self.options.begin_with_wildcard = wildcard;
+    /// Put a wildcard before each term, so it matches anywhere in a value rather than only at its
+    /// start.
+    pub fn begin_with_wildcard(mut self) -> Self {
+        self.options.begin_with_wildcard = true;
         self
     }
 
-    /// Whether a term matches the start of a value, rather than all of it. On by default.
-    ///
-    /// With both wildcards off, a term matches a value that is the whole term, ignoring case.
-    pub fn end_with_wildcard(mut self, wildcard: bool) -> Self {
-        self.options.end_with_wildcard = wildcard;
+    /// Leave out the wildcard after each term, so it no longer matches just the start of a value.
+    /// With [`begin_with_wildcard`](Self::begin_with_wildcard), a term then matches the end of a
+    /// value. Without it, a term matches a value that is the whole term, ignoring case.
+    pub fn dont_end_with_wildcard(mut self) -> Self {
+        self.options.end_with_wildcard = false;
         self
     }
 

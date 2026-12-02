@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-cross-model-search` will be documented in this file.
 
+## Unreleased
+
+- Remove the `bool` argument from `begin_with_wildcard` and `ignore_case`. Call `begin_with_wildcard()` instead of `begin_with_wildcard(true)`, and `ignore_case()` instead of `ignore_case(true)`.
+- Replace `end_with_wildcard(false)` with `dont_end_with_wildcard()`.
+
 ## 0.1.0-beta.2 - 2026-12-02
 
 - Add a required `query` method to `FromModel`, which starts the query that `add` searches through. The derive generates it from each model's `query` method. Add it to each `FromModel` implementation you wrote by hand.
