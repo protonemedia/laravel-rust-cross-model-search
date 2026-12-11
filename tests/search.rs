@@ -1384,7 +1384,7 @@ async fn an_excluded_word_keeps_rows_with_empty_columns() -> laravel::Result<()>
 /// Not in the PHP tests: `SearchResult` implemented by hand instead of derived.
 mod by_hand {
     use cross_model_search::{FromModel, Key, SearchResult};
-    use laravel::db::{AnyRow, Builder};
+    use laravel::db::{Builder, Row};
 
     use super::support::{Post, Video};
 
@@ -1394,7 +1394,7 @@ mod by_hand {
     }
 
     impl SearchResult for Found {
-        fn decode_key(variant: usize, row: &AnyRow, column: &str) -> laravel::Result<Key> {
+        fn decode_key(variant: usize, row: &Row, column: &str) -> laravel::Result<Key> {
             match variant {
                 0 => Key::decode::<Post>(row, column),
                 _ => Key::decode::<Video>(row, column),

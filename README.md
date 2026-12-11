@@ -19,7 +19,7 @@ It covers installation, searching, sorting, pagination, relationships, full-text
 cargo add laravel-cross-model-search@0.1.0-beta.4
 ```
 
-The package requires Rust 1.99 or higher and Laravel Rust 0.1, with MySQL 8.0+, PostgreSQL 12+, or SQLite 3.
+The package requires Rust 1.99 or higher and Laravel Rust 0.3, with MySQL 8.0+, PostgreSQL 12+, or SQLite 3.
 
 ## Usage
 

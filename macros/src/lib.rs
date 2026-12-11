@@ -77,7 +77,7 @@ fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
         impl #impl_generics #krate::SearchResult for #name #type_generics #where_clause {
             fn decode_key(
                 variant: usize,
-                row: &#krate::__private::AnyRow,
+                row: &#krate::__private::Row,
                 column: &str,
             ) -> #krate::__private::Result<#krate::Key> {
                 match variant {
