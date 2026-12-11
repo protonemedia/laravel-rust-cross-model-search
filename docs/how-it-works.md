@@ -91,7 +91,7 @@ You may implement the traits yourself, numbering the variants from 0 in the orde
 
 ```rust [Laravel Rust]
 use cross_model_search::{FromModel, Key, SearchResult};
-use laravel::db::{AnyRow, Builder};
+use laravel::db::{Builder, Row};
 
 pub enum Hit {
     Post(Post),
@@ -99,7 +99,7 @@ pub enum Hit {
 }
 
 impl SearchResult for Hit {
-    fn decode_key(variant: usize, row: &AnyRow, column: &str) -> laravel::Result<Key> {
+    fn decode_key(variant: usize, row: &Row, column: &str) -> laravel::Result<Key> {
         match variant {
             0 => Key::decode::<Post>(row, column),
             _ => Key::decode::<Video>(row, column),

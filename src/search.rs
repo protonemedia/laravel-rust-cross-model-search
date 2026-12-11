@@ -7,9 +7,7 @@ use std::marker::PhantomData;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use laravel::db::{
-    self, AnyConnection, AnyRow, Builder, Condition, Expr, FromRow, Order, Selection, Sql,
-};
+use laravel::db::{self, Builder, Condition, Connection, Expr, FromRow, Order, Selection, Sql};
 use laravel::model::{Column, Model, ModelList};
 use laravel::pagination::{Paginator, SimplePaginator};
 
@@ -702,7 +700,7 @@ struct Row<H> {
 }
 
 impl<H: SearchResult> FromRow for Row<H> {
-    fn from_row(row: &AnyRow) -> laravel::Result<Self> {
+    fn from_row(row: &db::Row) -> laravel::Result<Self> {
         let registration = usize::try_from(row.try_get::<i64>(REGISTRATION)?)?;
         let variant = usize::try_from(row.try_get::<i64>(VARIANT)?)?;
 
@@ -821,7 +819,7 @@ trait Entry<H>: Send + Sync {
     fn variant(&self) -> usize;
 
     /// The connection the model's queries run on.
-    fn connection(&self) -> laravel::Result<AnyConnection>;
+    fn connection(&self) -> laravel::Result<Connection>;
 
     /// The entry with another order column.
     fn ordered_by(&self, column: String) -> Arc<dyn Entry<H>>;
@@ -915,7 +913,7 @@ impl<M: Model, H: FromModel<M>> Entry<H> for ModelEntry<M, H> {
         H::VARIANT
     }
 
-    fn connection(&self) -> laravel::Result<AnyConnection> {
+    fn connection(&self) -> laravel::Result<Connection> {
         match M::META.connection {
             Some(name) => db::connection(name),
             None => db::default_connection(),

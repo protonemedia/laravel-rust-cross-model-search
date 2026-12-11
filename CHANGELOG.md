@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-cross-model-search` will be documented in this file.
 
+## Unreleased
+
+- Require Laravel Rust 0.3. Applications on Laravel Rust 0.1 should stay on 0.1.0-beta.4.
+- Take Laravel Rust's `db::Row` instead of `db::AnyRow` in `SearchResult::decode_key` and `Key::decode`. A hand-written `SearchResult` implementation needs the new `decode_key` signature, while `#[derive(SearchResult)]` needs no change.
+
 ## 0.1.0-beta.4 - 2026-12-02
 
 - Document how to leave out soft-deleted models, which Laravel Rust doesn't filter with a global scope.

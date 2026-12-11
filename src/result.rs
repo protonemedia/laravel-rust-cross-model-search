@@ -3,7 +3,7 @@
 use std::any::Any;
 use std::fmt;
 
-use laravel::db::{AnyRow, Builder};
+use laravel::db::{Builder, Row};
 use laravel::model::Model;
 
 /// A type that holds one search result, which is a model of one of several types.
@@ -38,7 +38,7 @@ use laravel::model::Model;
 ///
 /// ```
 /// use cross_model_search::{Key, SearchResult, FromModel};
-/// use laravel::db::{AnyRow, Builder};
+/// use laravel::db::{Builder, Row};
 /// # use laravel::model::{HasMany, model};
 /// # #[model] pub struct Post { pub id: i64, pub video_id: Option<i64>, pub title: String, #[has_many] pub comments: HasMany<Comment> }
 /// # #[model] pub struct Comment { pub id: i64, pub post_id: i64, pub body: String }
@@ -52,7 +52,7 @@ use laravel::model::Model;
 /// # }
 ///
 /// impl SearchResult for Hit {
-///     fn decode_key(variant: usize, row: &AnyRow, column: &str) -> laravel::Result<Key> {
+///     fn decode_key(variant: usize, row: &Row, column: &str) -> laravel::Result<Key> {
 ///         match variant {
 ///             0 => Key::decode::<Post>(row, column),
 ///             _ => Key::decode::<Video>(row, column),
@@ -78,7 +78,7 @@ pub trait SearchResult: Sized + Send + 'static {
     /// # Errors
     ///
     /// Returns an error when the value doesn't decode as the model's key.
-    fn decode_key(variant: usize, row: &AnyRow, column: &str) -> laravel::Result<Key>;
+    fn decode_key(variant: usize, row: &Row, column: &str) -> laravel::Result<Key>;
 }
 
 /// A [`SearchResult`] type that holds models of type `M` in the variant numbered `VARIANT`.
@@ -104,7 +104,7 @@ impl Key {
     /// # Errors
     ///
     /// Returns an error when the value doesn't decode as `M`'s key.
-    pub fn decode<M: Model>(row: &AnyRow, column: &str) -> laravel::Result<Self> {
+    pub fn decode<M: Model>(row: &Row, column: &str) -> laravel::Result<Self> {
         Ok(Self(Box::new(row.try_get::<M::Key>(column)?)))
     }
 

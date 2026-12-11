@@ -40,12 +40,12 @@ needless_pass_by_ref_mut = "warn"
 workspace = true
 
 [dependencies]
-laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"] }
+laravel = { package = "laravel-rust", version = "0.3", default-features = false, features = ["database"] }
 cross-model-search-macros = { package = "laravel-cross-model-search-macros", version = "=0.1.0-beta.4", path = "macros" }
 thiserror = "2"
 
 [dev-dependencies]
-laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+laravel = { package = "laravel-rust", version = "0.3", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

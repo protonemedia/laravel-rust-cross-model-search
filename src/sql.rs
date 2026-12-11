@@ -4,19 +4,19 @@
 //! Identifiers are quoted here and text with the connection's `escape`, so no input reaches the
 //! SQL unescaped.
 
-use laravel::db::sqlx::AssertSqlSafe;
-use laravel::db::{self, AnyConnection, Condition, Driver, Expr, Raw};
+use laravel::db::AssertSqlSafe;
+use laravel::db::{self, Condition, Connection, Driver, Expr, Raw};
 
 use crate::columns::TextColumn;
 
 /// The database a search runs on.
 #[derive(Clone, Debug)]
 pub(crate) struct Dialect {
-    connection: AnyConnection,
+    connection: Connection,
 }
 
 impl Dialect {
-    pub(crate) const fn new(connection: AnyConnection) -> Self {
+    pub(crate) const fn new(connection: Connection) -> Self {
         Self { connection }
     }
 
