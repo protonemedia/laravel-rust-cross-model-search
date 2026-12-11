@@ -46,18 +46,15 @@ cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo clippy --locked --workspace --all-targets --no-default-features -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --workspace --all-features --features laravel/database-sqlite
 cargo test --locked --workspace --all-features
-pnpm install --frozen-lockfile && pnpm docs:build
 ```
 
-The docs have checks of their own, which run each example in Laravel PHP and Laravel Rust and compare the results. The [Community](https://protone.media/open-source-docs/laravel-cross-model-search/community#testing-the-documentation) page describes them.
+The documentation lives in the [Laravel PHP package](https://github.com/protonemedia/laravel-cross-eloquent-search/tree/master/docs), whose CI compiles and runs every Laravel Rust example against this crate's `main` branch. The [Community](https://protone.media/open-source-docs/laravel-cross-model-search/community#testing-the-documentation) page describes its checks.
 
 - **Add tests!** - Your patch won't be accepted if it doesn't have tests. Check that a new test can fail: break the behavior it covers, run `cargo test --no-fail-fast`, and see it go red before you revert.
 
 - **Document every public item** - The `missing_docs` lint requires a doc comment on every public item, and every public type implements `Debug`.
 
-- **Keep the guide's examples compiling** - The test suite compiles every `rust [Laravel Rust]` example in `docs/` against the models in `docs/scripts/rust-examples/prelude.rs`. A line that starts with `# ` compiles with the example but is hidden on the docs site, so use it to define values the example needs instead of leaving the example uncompiled.
-
-- **Document any change in behaviour** - Make sure the `README.md`, the pages in `docs/` and the `CHANGELOG.md` are kept up-to-date.
+- **Document any change in behaviour** - Make sure the `CHANGELOG.md` is kept up-to-date, and open a pull request on the [documentation](https://github.com/protonemedia/laravel-cross-eloquent-search/tree/master/docs) when a change affects it.
 
 - **Consider our release cycle** - We try to follow [SemVer v2.0.0](https://semver.org/). Randomly breaking public APIs is not an option. The crate supports every `laravel-rust` 0.3 release, and CI tests the lowest and newest of them.
 
