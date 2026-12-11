@@ -28,7 +28,7 @@ composer require protonemedia/laravel-cross-eloquent-search
 ```
 
 ```bash [Laravel Rust]
-cargo add laravel-cross-model-search@0.1.0-beta.4
+cargo add laravel-cross-model-search@0.2.0-beta.1
 ```
 
 :::

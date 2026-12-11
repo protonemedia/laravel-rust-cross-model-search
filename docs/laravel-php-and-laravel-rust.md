@@ -14,8 +14,8 @@ Both implementations search several models with one union query, sort and pagina
 | | Laravel PHP | Laravel Rust |
 | --- | --- | --- |
 | Package | Laravel Cross Eloquent Search | Cross Model Search for Laravel Rust |
-| Status | Stable, version 3 | Beta, version 0.1.0-beta.4 |
-| [Install](/installation#installing-the-package) | `composer require protonemedia/laravel-cross-eloquent-search` | `cargo add laravel-cross-model-search@0.1.0-beta.4` |
+| Status | Stable, version 3 | Beta, version 0.2.0-beta.1 |
+| [Install](/installation#installing-the-package) | `composer require protonemedia/laravel-cross-eloquent-search` | `cargo add laravel-cross-model-search@0.2.0-beta.1` |
 | Register | Laravel discovers the service provider, which registers the `Search` facade | Nothing to register |
 | [Result type](/installation#declaring-the-result-type) | Eloquent models in a collection | An enum with a variant per model and `#[derive(SearchResult)]` |
 | Database driver | The application's Laravel connection | The application's Laravel Rust connection, with the `database-sqlite`, `database-postgres`, or `database-mysql` feature |

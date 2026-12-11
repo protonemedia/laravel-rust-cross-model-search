@@ -1648,7 +1648,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-cross-model-search"
-version = "0.1.0-beta.4"
+version = "0.2.0-beta.1"
 dependencies = [
  "laravel-cross-model-search-macros",
  "laravel-rust",
@@ -1660,7 +1660,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-cross-model-search-macros"
-version = "0.1.0-beta.4"
+version = "0.2.0-beta.1"
 dependencies = [
  "proc-macro2",
  "quote",
