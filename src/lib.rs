@@ -36,7 +36,7 @@
 //! # Ok(()) }
 //! ```
 //!
-//! The documentation in `docs/` covers each feature in Laravel PHP and Laravel Rust.
+//! The [documentation](https://protone.media/open-source-docs/laravel-cross-model-search/introduction) covers each feature in Laravel PHP, Laravel Rust, and Laravel Go.
 
 #![warn(missing_docs)]
 
