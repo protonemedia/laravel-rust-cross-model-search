@@ -1,5 +1,6 @@
-//! The SQL that a search sends to PostgreSQL and MySQL. No server runs these tests: the `pgsql`
-//! and `mysql` connections never connect, and the tests compare the compiled SQL instead.
+//! The SQL that a search sends to PostgreSQL, MySQL and SQLite. No server runs these tests: the
+//! `pgsql`, `mysql` and `sqlite` connections never connect, and the tests compare the compiled SQL
+//! instead.
 
 mod support;
 
@@ -282,7 +283,7 @@ async fn sqlite_matches_full_text_terms_with_like() {
             .when(true, |search| search)
     };
 
-    let (sql, bindings) = compiled("app", &search, "framework -css").await.unwrap();
+    let (sql, bindings) = compiled("sqlite", &search, "framework -css").await.unwrap();
 
     assert!(
         sql.contains(concat!(

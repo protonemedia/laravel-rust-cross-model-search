@@ -1,8 +1,9 @@
 //! Laravel for Rust has no global scopes, so a search finds soft-deleted models unless their query
 //! or relationship leaves them out. Laravel PHP leaves them out through the `SoftDeletes` scope.
 
+mod support;
+
 use cross_model_search::{SearchResult, through};
-use laravel::config::database::ConnectionConfig;
 use laravel::db;
 use laravel::model::{HasMany, create, model};
 use laravel::testing::prelude::*;
@@ -44,6 +45,9 @@ fn titles(hits: &[Hit]) -> Vec<&str> {
 
 async fn create_tables() -> laravel::Result<()> {
     let connection = db::default_connection()?;
+    for table in ["articles", "remarks"] {
+        connection.schema().drop_if_exists(table).await?;
+    }
     connection
         .schema()
         .create("articles", |table| {
@@ -67,13 +71,12 @@ async fn create_tables() -> laravel::Result<()> {
 }
 
 async fn run(test: impl AsyncFnOnce() -> laravel::Result<()>) -> laravel::Result<()> {
+    let _turn = support::TABLES.lock().await;
     let app = Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_config(|config, _| {
-            let mut connection = ConnectionConfig::new("sqlite::memory:");
-            connection.max_connections = 1;
             config.database.default = "app".into();
-            config.database.add_connection("app", connection);
+            config.database.add_connection("app", support::database());
         })
         .create();
     app.scope(async || {
