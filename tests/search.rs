@@ -4,11 +4,12 @@
 mod support;
 
 use cross_model_search::{Search, parse_terms, through};
+use laravel::db::{self, Driver};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use serde_json::json;
 
-use support::{Blog, Comment, Hit, Page, Post, Tag, Video, at, labels, run};
+use support::{Blog, Comment, Hit, Page, Post, Tag, Video, at, excluding_words, labels, run};
 
 /// `it_can_search_two_models_and_orders_by_updated_at_by_default`
 #[tokio::test]
@@ -136,10 +137,15 @@ async fn can_search_for_the_whole_term_without_splitting_it() -> laravel::Result
 /// `it_has_an_option_to_ignore_the_case`
 ///
 /// The PHP test searches a JSON path, and skips itself on SQLite and PostgreSQL. `like` already
-/// ignores case here, so this port checks the option where it matters: an exact match.
+/// ignores case here, so this port checks the option where it matters: an exact match. The default
+/// collations of MySQL and MariaDB ignore case even without the option.
 #[tokio::test]
 async fn can_ignore_the_case_of_an_exact_match() -> laravel::Result<()> {
     run(async |_| {
+        let collation_ignores_case = matches!(
+            db::default_connection()?.driver(),
+            Driver::MySql | Driver::MariaDb
+        );
         create!(Post { title: "foo" }).await?;
         create!(Post { title: "bar bar" }).await?;
         create!(Video { title: "Foo" }).await?;
@@ -152,7 +158,14 @@ async fn can_ignore_the_case_of_an_exact_match() -> laravel::Result<()> {
                 .exact_match()
         };
 
-        assert_eq!(labels(&search("FOO").get().await?), Vec::<String>::new());
+        assert_eq!(
+            labels(&search("FOO").get().await?),
+            if collation_ignores_case {
+                vec!["Post1", "Video1"]
+            } else {
+                vec![]
+            }
+        );
         assert_eq!(
             labels(&search("FOO").ignore_case().get().await?),
             ["Post1", "Video1"]
@@ -469,19 +482,20 @@ async fn ignores_the_order_column_of_a_model_the_search_doesnt_add() -> laravel:
 #[tokio::test]
 async fn orders_every_copy_of_a_model() -> laravel::Result<()> {
     run(async |_| {
-        let sql = |search: Search<Hit>| search.to_sql().map(|sql| format!("{sql:?}"));
-
-        let ordered = sql(Hit::search("foo")
+        let ordered = Hit::search("foo")
             .add(Post::title)
             .add(through(Post::comments, Comment::body))
-            .order_by(Post::published_at))?;
+            .order_by(Post::published_at)
+            .to_sql()?
+            .text()
+            .replace(['`', '"'], "");
 
         assert_eq!(
-            ordered.matches("`posts`.`published_at`").count(),
+            ordered.matches("posts.published_at").count(),
             2,
             "{ordered}"
         );
-        assert!(!ordered.contains("`posts`.`updated_at`"), "{ordered}");
+        assert!(!ordered.contains("posts.updated_at"), "{ordered}");
 
         Ok(())
     })
@@ -991,6 +1005,7 @@ async fn appends_query_parameters_to_the_page_links() -> laravel::Result<()> {
 /// request's query string, as the framework's model search does.
 #[tokio::test]
 async fn keeps_the_request_query_string_in_the_page_links() -> laravel::Result<()> {
+    let _turn = support::TABLES.lock().await;
     let app = support::configured()
         .with_routing(|routing, _| {
             routing.web(|route| {
@@ -1134,12 +1149,8 @@ async fn full_text_searches_beside_like_searches() -> laravel::Result<()> {
             &Hit::search("framework -css")
                 .begin_with_wildcard()
                 .add(Post::title)
-                .add_full_text_with((Blog::title, Blog::subtitle, Blog::body), |search| {
-                    search.boolean()
-                })
-                .add_full_text_with((Page::title, Page::subtitle, Page::body), |search| {
-                    search.boolean()
-                })
+                .add_full_text_with((Blog::title, Blog::subtitle, Blog::body), excluding_words)
+                .add_full_text_with((Page::title, Page::subtitle, Page::body), excluding_words)
                 .get()
                 .await?,
         );
@@ -1153,6 +1164,9 @@ async fn full_text_searches_beside_like_searches() -> laravel::Result<()> {
 }
 
 /// `it_supports_full_text_search_on_relations`
+///
+/// On PostgreSQL, the PHP package reads `-css` as "without css" in any mode. Here each database
+/// reads the terms itself, so the test picks the mode that excludes words.
 #[tokio::test]
 async fn full_text_searches_through_relations() -> laravel::Result<()> {
     run(async |_| {
@@ -1187,10 +1201,13 @@ async fn full_text_searches_through_relations() -> laravel::Result<()> {
 
         let results = Hit::search("framework -css")
             .begin_with_wildcard()
-            .add_full_text((
-                through(Video::blogs, (Blog::title, Blog::subtitle, Blog::body)),
-                through(Video::pages, (Page::title, Page::subtitle, Page::body)),
-            ))
+            .add_full_text_with(
+                (
+                    through(Video::blogs, (Blog::title, Blog::subtitle, Blog::body)),
+                    through(Video::pages, (Page::title, Page::subtitle, Page::body)),
+                ),
+                excluding_words,
+            )
             .get()
             .await?;
 
@@ -1354,8 +1371,8 @@ async fn a_search_without_models_fails() -> laravel::Result<()> {
     .await
 }
 
-/// Not in the PHP tests: on SQLite, a full-text search's excluded word doesn't leave out a row
-/// whose nullable column is `NULL`, which the PHP package's `not like` does.
+/// Not in the PHP tests: a full-text search's excluded word doesn't leave out a row whose nullable
+/// column is `NULL`, which the PHP package's `not like` does on SQLite.
 #[tokio::test]
 async fn an_excluded_word_keeps_rows_with_empty_columns() -> laravel::Result<()> {
     run(async |_| {
@@ -1370,7 +1387,7 @@ async fn an_excluded_word_keeps_rows_with_empty_columns() -> laravel::Result<()>
         .await?;
 
         let results = Hit::search("framework -css")
-            .add_full_text((Page::title, Page::subtitle, Page::body))
+            .add_full_text_with((Page::title, Page::subtitle, Page::body), excluding_words)
             .get()
             .await?;
 

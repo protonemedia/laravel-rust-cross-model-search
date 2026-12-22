@@ -4,6 +4,8 @@ All notable changes to `laravel-cross-model-search` will be documented in this f
 
 ## Unreleased
 
+- Require Laravel Rust 0.5. Applications on Laravel Rust 0.3 should stay on 0.2.0-beta.1.
+
 ## 0.2.0-beta.1 - 2026-12-11
 
 - Require Laravel Rust 0.3. Applications on Laravel Rust 0.1 should stay on 0.1.0-beta.4.

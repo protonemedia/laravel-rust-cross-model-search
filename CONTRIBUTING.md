@@ -48,6 +48,14 @@ RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --workspace --all-featur
 cargo test --locked --workspace --all-features
 ```
 
+CI also runs the tests on PostgreSQL, MySQL, and MariaDB. To run them on one of those, set `TEST_DATABASE_URL` to a scratch database. The tests drop and create their tables in it:
+
+```sh
+TEST_DATABASE_URL=postgres://postgres:testing@127.0.0.1:5432/search cargo test --locked --workspace --all-features
+TEST_DATABASE_URL=mysql://root:testing@127.0.0.1:3306/search cargo test --locked --workspace --all-features
+TEST_DATABASE_URL=mariadb://root:testing@127.0.0.1:3307/search cargo test --locked --workspace --all-features
+```
+
 The documentation lives in the [Laravel PHP package](https://github.com/protonemedia/laravel-cross-eloquent-search/tree/master/docs), whose CI compiles and runs every Laravel Rust example against this crate's `main` branch. The [Community](https://protone.media/open-source-docs/laravel-cross-model-search/community#testing-the-documentation) page describes its checks.
 
 - **Add tests!** - Your patch won't be accepted if it doesn't have tests. Check that a new test can fail: break the behavior it covers, run `cargo test --no-fail-fast`, and see it go red before you revert.
@@ -56,7 +64,7 @@ The documentation lives in the [Laravel PHP package](https://github.com/protonem
 
 - **Document any change in behaviour** - Make sure the `CHANGELOG.md` is kept up-to-date, and open a pull request on the [documentation](https://github.com/protonemedia/laravel-cross-eloquent-search/tree/master/docs) when a change affects it.
 
-- **Consider our release cycle** - We try to follow [SemVer v2.0.0](https://semver.org/). Randomly breaking public APIs is not an option. The crate supports every `laravel-rust` 0.3 release, and CI tests the lowest and newest of them.
+- **Consider our release cycle** - We try to follow [SemVer v2.0.0](https://semver.org/). Randomly breaking public APIs is not an option. The crate supports every `laravel-rust` 0.5 release, and CI tests the lowest and newest of them.
 
 - **One pull request per feature** - If you want to do more than one thing, send multiple pull requests.
 

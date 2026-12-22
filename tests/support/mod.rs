@@ -1,12 +1,13 @@
 //! The models and tables of the PHP package's tests (`tests/*.php` and `create_tables.php`), on an
-//! in-memory SQLite database. The `pgsql` and `mysql` connections never connect: tests only compile
-//! queries for them.
+//! in-memory SQLite database, or on the database of `TEST_DATABASE_URL`, such as
+//! `postgres://postgres:testing@127.0.0.1/search`. The `pgsql`, `mysql` and `sqlite` connections
+//! never connect: tests only compile queries for them.
 
 #![allow(dead_code)]
 
 use cross_model_search::SearchResult;
 use laravel::config::database::ConnectionConfig;
-use laravel::db;
+use laravel::db::{self, Driver};
 use laravel::model::{HasMany, model};
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
@@ -115,10 +116,24 @@ pub fn at(time: &str) -> Timestamp {
     time.parse().unwrap()
 }
 
-fn sqlite() -> ConnectionConfig {
-    let mut connection = ConnectionConfig::new("sqlite::memory:");
+/// The database of `TEST_DATABASE_URL`, or an in-memory SQLite database.
+pub fn database() -> ConnectionConfig {
+    let url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| "sqlite::memory:".into());
+    let mut connection = ConnectionConfig::new(url);
     connection.max_connections = 1;
     connection
+}
+
+/// Tests on a database server share its tables, which each test creates anew, so they take turns.
+pub static TABLES: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Read a full-text search's `-word` as "without word": boolean mode on MySQL and MariaDB, and a
+/// web search on PostgreSQL. SQLite has no full-text search and reads it so in any mode.
+pub fn excluding_words(search: db::Search) -> db::Search {
+    match db::default_connection().unwrap().driver() {
+        Driver::Postgres => search.websearch(),
+        _ => search.boolean(),
+    }
 }
 
 pub fn app() -> Application {
@@ -130,7 +145,7 @@ pub fn configured() -> laravel::foundation::ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_config(|config, _| {
             config.database.default = "app".into();
-            config.database.add_connection("app", sqlite());
+            config.database.add_connection("app", database());
             config.database.add_connection(
                 "pgsql",
                 ConnectionConfig::new("postgres://localhost/search_test"),
@@ -139,12 +154,21 @@ pub fn configured() -> laravel::foundation::ApplicationBuilder {
                 "mysql",
                 ConnectionConfig::new("mysql://localhost/search_test"),
             );
+            config
+                .database
+                .add_connection("sqlite", ConnectionConfig::new("sqlite::memory:"));
         })
 }
 
-/// The tables of the PHP package's `create_tables.php`, plus `tags`.
+/// The tables of the PHP package's `create_tables.php`, plus `tags`. Tables of an earlier test are
+/// dropped first, so the keys start at 1 again.
 pub async fn create_tables() -> laravel::Result<()> {
     let connection = db::default_connection()?;
+    for table in ["posts", "comments", "videos", "blogs", "pages", "tags"] {
+        connection.schema().drop_if_exists(table).await?;
+    }
+    // MySQL and MariaDB full-text search needs an index on exactly the columns it searches.
+    let full_text = matches!(connection.driver(), Driver::MySql | Driver::MariaDb);
     connection
         .schema()
         .create("posts", |table| {
@@ -173,6 +197,9 @@ pub async fn create_tables() -> laravel::Result<()> {
             table.string("subtitle").nullable();
             table.timestamp("published_at").nullable();
             table.timestamps();
+            if full_text {
+                table.full_text("title");
+            }
         })
         .await?;
     connection
@@ -184,6 +211,11 @@ pub async fn create_tables() -> laravel::Result<()> {
             table.string("body");
             table.big_integer("video_id").nullable();
             table.timestamps();
+            if full_text {
+                table.full_text("title");
+                table.full_text(["title", "subtitle"]);
+                table.full_text(["title", "subtitle", "body"]);
+            }
         })
         .await?;
     connection
@@ -195,6 +227,11 @@ pub async fn create_tables() -> laravel::Result<()> {
             table.string("body").nullable();
             table.big_integer("video_id").nullable();
             table.timestamps();
+            if full_text {
+                table.full_text("title");
+                table.full_text(["title", "subtitle"]);
+                table.full_text(["title", "subtitle", "body"]);
+            }
         })
         .await?;
     connection
@@ -212,6 +249,7 @@ pub async fn create_tables() -> laravel::Result<()> {
 pub async fn run(
     test: impl AsyncFnOnce(&Application) -> laravel::Result<()>,
 ) -> laravel::Result<()> {
+    let _turn = TABLES.lock().await;
     let app = app();
     app.travel_to(at("2026-11-03T09:00:00Z"));
     app.scope(async || {
