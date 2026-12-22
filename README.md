@@ -10,7 +10,7 @@ Using Laravel PHP? Use [Laravel Cross Eloquent Search](https://github.com/proton
 ## Installation
 
 ```bash
-cargo add laravel-cross-model-search@0.2.0-beta.1
+cargo add laravel-cross-model-search@0.3.0-beta.1
 ```
 
 The package requires Rust 1.99 or higher and Laravel Rust 0.5, with MySQL 8.0+, PostgreSQL 12+, or SQLite 3.
