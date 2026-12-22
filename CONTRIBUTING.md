@@ -64,7 +64,7 @@ The documentation lives in the [Laravel PHP package](https://github.com/protonem
 
 - **Document any change in behaviour** - Make sure the `CHANGELOG.md` is kept up-to-date, and open a pull request on the [documentation](https://github.com/protonemedia/laravel-cross-eloquent-search/tree/master/docs) when a change affects it.
 
-- **Consider our release cycle** - We try to follow [SemVer v2.0.0](https://semver.org/). Randomly breaking public APIs is not an option. The crate supports every `laravel-rust` 0.3 release, and CI tests the lowest and newest of them.
+- **Consider our release cycle** - We try to follow [SemVer v2.0.0](https://semver.org/). Randomly breaking public APIs is not an option. The crate supports every `laravel-rust` 0.5 release, and CI tests the lowest and newest of them.
 
 - **One pull request per feature** - If you want to do more than one thing, send multiple pull requests.
 
