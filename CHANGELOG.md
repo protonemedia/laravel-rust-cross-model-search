@@ -4,6 +4,8 @@ All notable changes to `laravel-cross-model-search` will be documented in this f
 
 ## Unreleased
 
+## 0.3.0-beta.2 - 2026-12-27
+
 - Support Laravel Rust 0.6 and 0.7, next to 0.5.
 
 ## 0.3.0-beta.1 - 2026-12-22
